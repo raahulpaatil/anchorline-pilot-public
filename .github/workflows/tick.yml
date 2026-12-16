@@ -38,6 +38,7 @@ jobs:
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
           GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           REPORT_TO: squad_1@pg27.mesaschool.co   # the squad address the brief names; the report never goes anywhere else
+          REPORT_CC: rahul_patil@pg27.mesaschool.co   # a second recipient on the same message (Cc), so it reads as one report
         run: python -m anchorline tick
       - name: Commit state back
         if: always()                # even if a job inside the tick failed, keep what was recorded
