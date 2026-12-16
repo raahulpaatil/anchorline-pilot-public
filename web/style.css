@@ -36,7 +36,7 @@ a{color:inherit} button{font:inherit;color:inherit}
 .title{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--gap);margin:20px 0 16px;flex-wrap:wrap}
 h1{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em;margin:0}
 .title p{margin:4px 0 0;color:var(--muted);font-size:15px;line-height:22px;max-width:70ch}
-.stamp{color:var(--faint);font-size:13px;white-space:nowrap}
+.stamp{color:var(--faint);font-size:13px;text-align:right}
 .notice{background:#fffbeb;border:1px solid #fde68a;color:var(--warning);border-radius:var(--radius-control);padding:8px 12px;font-size:12px;margin-bottom:var(--gap)}
 
 /* kpi strip: one container split by 1px dividers */
@@ -115,6 +115,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
 .foot{color:var(--faint);font-size:13px;padding:20px 0 40px}
 
 @media (max-width:980px){
+  .fillbox>.empty,.grid.top .empty{min-height:0}
   .grid{grid-template-columns:1fr}
   .strip{grid-template-columns:repeat(2,1fr)} .cell:nth-child(3){border-left:0}
   .cell:nth-child(n+3){border-top:1px solid var(--border)}
@@ -128,5 +129,36 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
   .title{margin-top:12px}
   .cell{padding:12px 14px}
   .cell.lead .v{font-size:26px;line-height:32px}
+}
+/* phone: tables become two-line rows, so a trade's reason and news link stay readable */
+@media (max-width:640px){
+  table.cards thead{display:none}
+  table.cards,table.cards tbody{display:block}
+  table.cards tr.item{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:12px 0;border-top:1px solid var(--rule)}
+  table.cards tbody>tr.item:first-child{border-top:0;padding-top:0}
+  table.cards tr.item[hidden],table.cards tr.why[hidden]{display:none}
+  table.cards td{display:block;border:0;padding:0;text-align:left}
+  table.cards td[data-l]::before{content:attr(data-l) " ";color:var(--faint);font-weight:400}
+  table.cards .c-id{display:none}
+  table.cards .c-stock{grid-column:1;grid-row:1}
+  table.cards .c-res{grid-column:2;grid-row:1;text-align:right}
+  table.cards .c-news{grid-column:1/-1;grid-row:2}
+  table.cards .c-buy{grid-column:1;grid-row:3;color:var(--muted)}
+  table.cards .c-sell{grid-column:2;grid-row:3;text-align:right;color:var(--muted)}
+  table.cards tr.why:not([hidden]){display:block;padding:0 0 12px}
+  table.cards tr.why td{display:block;padding:8px 12px}
+  table.cards tr.why td:first-child{display:none}
+  tr.why dl{grid-template-columns:1fr}
+  tr.why dt{margin-top:6px}
+  table.cards .s-name{grid-column:1;grid-row:1;font-weight:500}
+  table.cards .s-status{grid-column:2;grid-row:1;text-align:right}
+  table.cards .s-trust{grid-column:1;grid-row:2;display:flex;align-items:center;gap:8px;text-align:left}
+  table.cards .s-trust .trust{justify-content:flex-start}
+  table.cards .s-basis{grid-column:1/-1;grid-row:3;font-size:13px}
+  table.cards .x-sym{grid-column:1;grid-row:1}
+  table.cards .x-score{grid-column:2;grid-row:1;text-align:right}
+  table.cards .x-why{grid-column:1/-1;grid-row:2;color:var(--muted);font-size:13px}
+  table.cards .x-news{grid-column:1/-1;grid-row:3}
+  .stamp{text-align:left}
 }
 @media (prefers-contrast:more){.card,.strip{border-color:#000}.muted,.note,.stamp{color:#222}}
