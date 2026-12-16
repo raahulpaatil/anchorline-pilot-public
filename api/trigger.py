@@ -40,6 +40,16 @@ def dispatch(token, repo=REPO, workflow=WORKFLOW, ref=REF, opener=urllib.request
 
 class handler(BaseHTTPRequestHandler):
     def do_GET(self):
+        # Vercel Schedules call this path with x-vercel-cron; anyone else gets nothing. A stranger triggering a paper
+        # tick would only waste CI minutes, but there is no reason to leave the door open.
+        if not (self.headers.get("x-vercel-cron") or self.headers.get("X-Vercel-Cron")):
+            out = json.dumps({"ok": False, "note": "not a scheduled call"}).encode()
+            self.send_response(403)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+            return
         token = (os.environ.get(TOKEN_ENV) or "").strip()
         if not token:
             status, note = 503, f"{TOKEN_ENV} is not set"
