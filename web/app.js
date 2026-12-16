@@ -153,15 +153,16 @@ function settle() {
   if (cur && pill) { pill.style.left = cur.offsetLeft + "px"; pill.style.width = cur.offsetWidth + "px"; }
   wireCharts(); wireRows();
 }
-// The only data source is data/state.json in the public repo, committed by the scheduled workflow.
+// Each view reads only its own file (state.json = Karthik, state.family.json, state.anand.json) in the public repo, committed by the scheduled workflow.
 // No keys, no server. raw.githubusercontent.com is fresh within minutes; jsDelivr is the fallback (it caches longer).
 const CFG = window.ANCHORLINE || {};
+const FILE = {karthik: "state.json", family: "state.family.json", anand: "state.anand.json"}[view] || "state.json";
 function dataUrls() {
   const t = Date.now();
   const u = [];
   if (CFG.repo) {
-    u.push(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || "main"}/data/state.json?t=${t}`);
-    u.push(`https://cdn.jsdelivr.net/gh/${CFG.repo}@${CFG.branch || "main"}/data/state.json?t=${t}`);
+    u.push(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || "main"}/data/${FILE}?t=${t}`);
+    u.push(`https://cdn.jsdelivr.net/gh/${CFG.repo}@${CFG.branch || "main"}/data/${FILE}?t=${t}`);
   }
   return u;
 }

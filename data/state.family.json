@@ -1,0 +1,16 @@
+{
+ "demo": false,
+ "family": {
+  "cash": 7142.857142857144,
+  "completed": 0,
+  "curve": [],
+  "family": "Representative family",
+  "gain": 0.0,
+  "open": 0,
+  "return_pct": 0.0,
+  "share_pct": 7.142857142857143,
+  "start_value": 7142.857142857144,
+  "value": 7142.857142857144
+ },
+ "generated_at": "2026-12-16T07:33:03.047782+00:00"
+}

@@ -65,6 +65,7 @@ def liquidity_rule_text():
 
 
 BROKER_CEILINGS ={"max_position_pct": 10.0, "max_hold_trading_days": 3}
+MIN_CASH_FLOOR_PCT = 2.0         # emails may lower the 5% floor, never below this
 TARGET_COMPLETED_TRADES = 20
 
 # Cost model: every run record stores its real duration; these rates turn it into dollars (all configurable).

@@ -1,4 +1,4 @@
-"""Builds data/state.json: the one public file the static dashboard reads (three views)."""
+"""Builds the public JSON the static dashboard reads: one file per view (see write())."""
 import json
 import os
 
@@ -83,9 +83,18 @@ def build(db, now=None):
             "karthik": karthik(db), "family": family(db), "anand": anand(db)}
 
 
-def write(db, dirpath, now=None):
-    os.makedirs(dirpath, exist_ok=True)
-    tmp = os.path.join(dirpath, "state.json.tmp")
+def _dump(obj, dirpath, name):
+    tmp = os.path.join(dirpath, name + ".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(build(db, now), f, indent=1, sort_keys=True, default=str)
-    os.replace(tmp, os.path.join(dirpath, "state.json"))
+        json.dump(obj, f, indent=1, sort_keys=True, default=str)
+    os.replace(tmp, os.path.join(dirpath, name))
+
+
+def write(db, dirpath, now=None):
+    """One public file per view, so a page only ever downloads its own view's data:
+    state.json = Karthik (full), state.family.json = one family's share, state.anand.json = summary."""
+    os.makedirs(dirpath, exist_ok=True)
+    full = build(db, now)
+    head = {"generated_at": full["generated_at"], "demo": full["demo"]}
+    for view, name in (("karthik", "state.json"), ("family", "state.family.json"), ("anand", "state.anand.json")):
+        _dump({**head, view: full[view]}, dirpath, name)

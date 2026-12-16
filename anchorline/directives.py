@@ -15,7 +15,7 @@ def sender_is_karthik(from_header, auth_results=""):
     If the receiving server recorded a failed SPF/DKIM/DMARC check, reject as spoofed."""
     addr = parseaddr(from_header or "")[1].strip().lower()
     if addr != config.KARTHIK_ADDRESS.lower():
-        return False, f"sender {addr or '?'} is not {config.KARTHIK_ADDRESS}"
+        return False, f"sender is not the authorised address {config.KARTHIK_ADDRESS}"   # never echo the stranger's address
     ar = (auth_results or "").lower()
     for bad in ("spf=fail", "dkim=fail", "dmarc=fail"):
         if bad in ar:
@@ -29,26 +29,34 @@ def parse(body):
     changes, notes = {}, []
     text = re.sub(r"\r", "", body or "")
     text = text.split("\n>")[0]                       # ignore quoted replies
-    for sent in [s.strip() for s in re.split(r"[.\n;]+", text) if s.strip()]:
+    for sent in [s.strip() for s in re.split(r"\.(?!\d)|[\n;]+", text) if s.strip()]:
         low = sent.lower()
         hit = False
-        if re.search(r"\b(pause|halt|suspend|stop)\b.*\b(trading|buying|new (trades|entries|positions))", low) \
-                or re.search(r"\bno (new )?(trades|entries|buying)\b", low):
+        negated = re.search(r"\b(do not|don't|dont|never|not)\s+(pause|halt|suspend|stop)\b", low)
+        one_name = re.search(r"\b(trading|buying)\s+(in|on|of)\s+[A-Z]{1,5}\b", sent)   # "stop trading in TSLA"
+        if negated and re.search(r"\b(trading|buying)", low):
+            hit = True                                    # "do not pause trading": nothing to change
+        elif re.search(r"\b(pause|halt|suspend|stop)\b.*\b(trading|buying|new (trades|entries|positions))", low) \
+                and not one_name or re.search(r"\bno (new )?(trades|entries|buying)\b", low) and not one_name:
             changes["trading_enabled"] = False; hit = True
         if re.search(r"\b(resume|restart|re-?enable)\b.*\b(trading|buying)", low):
             changes["trading_enabled"] = True; hit = True
-        m = re.search(NUM + r"\s*%", low)
-        if m:
+        # one figure per clause, so "max 3% per position, size each trade 2%" keeps both
+        clauses = re.split(r",|\band\b|\bbut\b", low) if low.count("%") > 1 else [low]
+        for cl in clauses:
+            m = re.search(NUM + r"\s*%", cl)
+            if not m:
+                continue
             pct = float(m.group(1))
-            if "cash" in low and re.search(r"(keep|hold|maintain|reserve|at least|minimum|floor)", low):
+            if "cash" in cl and re.search(r"(keep|hold|maintain|reserve|at least|minimum|floor)", cl):
                 changes["cash_floor_pct"] = pct; hit = True
-            elif re.search(r"stop[- ]loss|stop out|cut (?:losses|a loss)", low):
+            elif re.search(r"stop[- ]loss|stop out|cut (?:losses|a loss)", cl):
                 changes["stop_loss_pct"] = pct; hit = True
-            elif re.search(r"take[- ]profit|profit target|lock in", low):
+            elif re.search(r"take[- ]profit|profit target|lock in", cl):
                 changes["take_profit_pct"] = pct; hit = True
-            elif re.search(r"(size|allocate|put) .*(each|per) (trade|position)|each (trade|position) .*(size|be)", low):
+            elif re.search(r"(size|allocate|put) .*(each|per) (trade|position)|each (trade|position) .*(size|be)", cl):
                 changes["target_position_pct"] = pct; hit = True
-            elif re.search(r"(position|stock|single|name|holding|exposure|portfolio)", low):
+            elif re.search(r"(position|stock|single|name|holding|exposure|portfolio)", cl):
                 changes["max_position_pct"] = pct; hit = True
         m = re.search(r"(?:hold|sell|exit|close|keep)[^.\n]{0,40}?(?:within|for|up to|at most|max(?:imum)?(?: of)?)\s*"
                       + NUM + r"\s*(?:trading )?days?", low)
@@ -58,7 +66,8 @@ def parse(body):
                       + r"\s*(?:new )?(?:trades|entries|positions)\s*(?:a|per|each)\s*day", low)
         if m:
             changes["max_new_entries_per_day"] = int(float(m.group(1))); hit = True
-        if re.search(r"\b(avoid|exclude|do not trade|don't trade|stay out of|no trades? in|blacklist)\b", sent, re.I):
+        if re.search(r"\b(avoid|exclude|do not trade|don't trade|stay out of|no trades? in|blacklist)\b", sent, re.I) \
+                or (one_name and not negated and re.search(r"\b(stop|halt|pause|suspend)\b", low)):
             syms = [t for t in re.findall(r"\b[A-Z]{1,5}\b", sent)
                     if t not in {"I", "A", "US", "USD", "AI", "CEO", "FDA", "SEC", "ET", "IST", "OK", "NO", "DO"}]
             if syms:
@@ -75,6 +84,7 @@ def apply_limits(cond):
     c["max_hold_trading_days"] = max(0, min(int(c["max_hold_trading_days"]),
                                             config.BROKER_CEILINGS["max_hold_trading_days"]))
     c["target_position_pct"] = min(c["target_position_pct"], c["max_position_pct"])
+    c["cash_floor_pct"] = max(c["cash_floor_pct"], config.MIN_CASH_FLOOR_PCT)   # an email can never remove the cash floor
     return c
 
 

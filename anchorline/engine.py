@@ -2,7 +2,7 @@
 import json
 import time as _time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, time, timedelta, timezone
 
 from . import calendar_us as cal
 from . import config, directives, liquidity, net, sources
@@ -255,13 +255,19 @@ class Pilot:
                 self.db.x("UPDATE news SET exclusion=? WHERE id=?",    # left pending: may qualify once cash is free
                           (f"not bought [rule: cash_floor]: {cash_note}", n["id"]))
                 break
-            cid = f"anch-{uuid.uuid4().hex[:16]}"
-            oid = self.broker.buy_notional(sym, notional, cid)
+            # Record the trade BEFORE the order leaves, under a client id derived from the news item. If the run dies
+            # between the two, the next reconcile finds the order (or proves it never left) instead of orphaning it.
+            cid = f"anch-n{n['id']}"
             self.db.x("INSERT INTO trades(symbol,source_id,news_id,reason,news_url,news_title,news_published_at,"
                       "entry_order_id,entry_submitted_at,entry_date,entry_notional,catalyst_score,min_score,"
                       "liquidity_note,status) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending_entry')",
                       (sym, n["source_id"], n["id"], reason, n["url"], n["title"], n["published_at"],
-                       oid, now_iso(), day.isoformat(), notional, n["score"], cond["min_signal_score"], lnote))
+                       "cid:" + cid, now_iso(), day.isoformat(), notional, n["score"], cond["min_signal_score"], lnote))
+            if self.checkpoint:
+                self.checkpoint()
+            oid = self.broker.buy_notional(sym, notional, cid)
+            self.db.x("UPDATE trades SET entry_order_id=? WHERE news_id=? AND entry_order_id=?",
+                      (oid, n["id"], "cid:" + cid))
             self.db.x("UPDATE news SET acted=1 WHERE id=?", (n["id"],))
             held.add(sym)
             entered.append(sym)
@@ -272,7 +278,18 @@ class Pilot:
         changed = 0
         for t in self.db.q("SELECT * FROM trades WHERE status IN ('pending_entry','pending_exit')"):
             if t["status"] == "pending_entry":
-                o = self.broker.order(t["entry_order_id"])
+                ref = t["entry_order_id"] or ""
+                if ref.startswith("cid:"):
+                    o = self.broker.order_by_client(ref[4:])
+                    if o is None:           # the order never reached the broker: nothing was bought
+                        self.db.x("UPDATE trades SET status='cancelled',exit_reason=? WHERE id=?",
+                                  ("entry order never reached the broker", t["id"]))
+                        self.db.x("UPDATE news SET acted=0 WHERE id=?", (t["news_id"],))
+                        changed += 1
+                        continue
+                    self.db.x("UPDATE trades SET entry_order_id=? WHERE id=?", (o["id"], t["id"]))
+                else:
+                    o = self.broker.order(ref)
                 if o["status"] == "filled":
                     self.db.x("UPDATE trades SET status='open',entry_qty=?,entry_price=?,entry_filled_at=? WHERE id=?",
                               (o["filled_qty"], o["filled_avg_price"], o["filled_at"], t["id"]))
@@ -312,7 +329,8 @@ class Pilot:
             return f"take-profit {ret:+.2f}%"
         if bad:
             return f"negative news after entry: {bad['title'][:90]}"
-        if age >= cond["max_hold_trading_days"] and near_close:
+        past_midday = now.astimezone(cal.ET).time() >= time(11, 30)
+        if age >= cond["max_hold_trading_days"] and past_midday:     # day 3: sell from midday, not only near the close
             return f"hold limit: {age} trading day(s) held (max {cond['max_hold_trading_days']})"
         if age > cond["max_hold_trading_days"]:
             return f"overdue hold limit ({age} trading days)"
@@ -328,12 +346,22 @@ class Pilot:
         for t in self.db.q("SELECT * FROM trades WHERE status='open'"):
             p = pos.get(t["symbol"])
             if not p:
+                # Position gone but the trade is still open: an earlier run's exit filled before it was recorded.
+                sent = self.broker.order_by_client(f"anch-x-{t['id']}")
+                if sent and sent["status"] not in ("canceled", "expired", "rejected"):
+                    self.db.x("UPDATE trades SET status='pending_exit',exit_order_id=?,exit_submitted_at=?,exit_reason=? WHERE id=?",
+                              (sent["id"], now_iso(), "exit sent earlier, recovered from the broker", t["id"]))
                 continue
             why = self._exit_reason(t, p["price"], now, cond, day, config.WINDOW_END)
             if not why:
                 continue
             qty = min(t["entry_qty"], p["qty"])
-            oid = self.broker.sell_qty(t["symbol"], qty, f"anch-x-{uuid.uuid4().hex[:14]}")
+            base = f"anch-x-{t['id']}"
+            prior = self.broker.order_by_client(base)
+            if prior and prior["status"] not in ("canceled", "expired", "rejected"):
+                oid = prior["id"]          # an earlier run already sent this exit: adopt it, never sell twice
+            else:
+                oid = self.broker.sell_qty(t["symbol"], qty, base if prior is None else f"{base}-{uuid.uuid4().hex[:8]}")
             self.db.x("UPDATE trades SET status='pending_exit',exit_order_id=?,exit_submitted_at=?,exit_reason=? WHERE id=?",
                       (oid, now_iso(), why, t["id"]))
             done.append((t["symbol"], why))

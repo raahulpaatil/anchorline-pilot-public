@@ -83,8 +83,10 @@ class Persistence(unittest.TestCase):
             raw = open(os.path.join(d, "state.json")).read() + open(os.path.join(d, "state.sql")).read()
             self.assertNotIn("private words", raw)
             self.assertNotIn("someone.else@example.org", raw)
-            for k in ("karthik", "family", "anand"):
-                self.assertIn(k, json.loads(open(os.path.join(d, "state.json")).read()))
+            for k, f in (("karthik", "state.json"), ("family", "state.family.json"), ("anand", "state.anand.json")):
+                doc = json.loads(open(os.path.join(d, f)).read())
+                self.assertIn(k, doc)
+                self.assertEqual({x for x in doc if x in ("karthik", "family", "anand")}, {k})   # only its own view
 
 
 class Tick(unittest.TestCase):
@@ -172,3 +174,57 @@ class FamilyView(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class AuditFixes(unittest.TestCase):
+    def test_email_decimals_negation_and_floor(self):
+        from anchorline import directives as D
+        self.assertEqual(D.parse("Max 2.5% per position.")[0], {"max_position_pct": 2.5})
+        self.assertEqual(D.parse("Keep at least 7.5% cash.")[0], {"cash_floor_pct": 7.5})
+        self.assertEqual(D.parse("Do not pause trading.")[0], {})
+        ch = D.parse("Stop trading in TSLA and avoid NVDA.")[0]
+        self.assertNotIn("trading_enabled", ch)
+        self.assertEqual(sorted(ch["blocked_symbols_add"]), ["NVDA", "TSLA"])
+        self.assertEqual(D.parse("Max 3% per position, size each trade 2%.")[0],
+                         {"max_position_pct": 3.0, "target_position_pct": 2.0})
+        self.assertEqual(D.parse("Pause trading.")[0], {"trading_enabled": False})
+        cond = D.apply_limits({**config.DEFAULT_CONDITIONS, "cash_floor_pct": 0.0})
+        self.assertGreaterEqual(cond["cash_floor_pct"], config.MIN_CASH_FLOOR_PCT)
+
+    def test_stranger_address_is_not_echoed(self):
+        from anchorline import directives as D
+        ok, why = D.sender_is_karthik("Mallory <mallory@evil.example>")
+        self.assertFalse(ok)
+        self.assertNotIn("mallory", why)
+
+    def test_hold_limit_exit_from_midday_on_day_three(self):
+        p, db, b, _ = make(HOT)
+        scheduler.tick(p, NOW)
+        t = db.one("SELECT * FROM trades")
+        db.x("UPDATE trades SET entry_date='2026-12-14' WHERE id=?", (t["id"],))   # Mon entry; Thu = day 3
+        thu_noon = datetime(2026, 12, 17, 17, 30, tzinfo=timezone.utc)             # 12:30 ET
+        p.exits(thu_noon)
+        self.assertIn("hold limit", db.one("SELECT exit_reason FROM trades")["exit_reason"] or "")
+
+    def test_crash_between_row_and_order_is_recovered(self):
+        p, db, b, _ = make(HOT)
+        real = b.buy_notional
+        def boom(*a, **k): raise RuntimeError("runner died")
+        b.buy_notional = boom
+        with self.assertRaises(RuntimeError):
+            p.scan(NOW); p.enter(NOW)
+        self.assertEqual(db.one("SELECT status FROM trades")["status"], "pending_entry")
+        p.reconcile(NOW)                      # the order never left: row is cancelled, nothing orphaned
+        self.assertEqual(db.one("SELECT status FROM trades")["status"], "cancelled")
+        self.assertEqual(b.positions(), {})
+        b.buy_notional = real
+
+    def test_exit_already_sent_is_adopted_not_doubled(self):
+        p, db, b, _ = make(HOT)
+        scheduler.tick(p, NOW)
+        t = db.one("SELECT * FROM trades")
+        b.sell_qty(t["symbol"], t["entry_qty"], f"anch-x-{t['id']}")               # exit sent, never recorded
+        p.exits(datetime(2026, 12, 17, 15, 0, tzinfo=timezone.utc))
+        self.assertEqual(db.one("SELECT status FROM trades")["status"], "pending_exit")
+        p.reconcile(NOW)
+        self.assertEqual(db.one("SELECT status FROM trades")["status"], "completed")

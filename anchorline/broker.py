@@ -109,6 +109,19 @@ class AlpacaPaper:
                 "filled_avg_price": float(o["filled_avg_price"]) if o.get("filled_avg_price") else None,
                 "filled_at": o.get("filled_at"), "side": o.get("side")}
 
+    def order_by_client(self, client_order_id):
+        """The order we submitted under this client id, or None if the broker never saw it."""
+        try:
+            o = self._req("GET", f"{self.base}/v2/orders:by_client_order_id?client_order_id={client_order_id}")
+        except BrokerError as e:
+            if "-> 404" in str(e):
+                return None
+            raise
+        return {"id": o["id"], "status": o["status"],
+                "filled_qty": float(o.get("filled_qty") or 0),
+                "filled_avg_price": float(o["filled_avg_price"]) if o.get("filled_avg_price") else None,
+                "filled_at": o.get("filled_at"), "side": o.get("side")}
+
     def cancel_open_orders(self):
         self._req("DELETE", f"{self.base}/v2/orders")
 
@@ -202,6 +215,12 @@ class FakeBroker:
 
     def order(self, order_id):
         return dict(self.orders[order_id])
+
+    def order_by_client(self, client_order_id):
+        for o in self.orders.values():
+            if o["cid"] == client_order_id:
+                return dict(o)
+        return None
 
     def cancel_open_orders(self):
         pass

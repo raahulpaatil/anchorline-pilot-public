@@ -10,7 +10,9 @@ emails a report before every US open, and publishes a public dashboard. Paper tr
 
     deploy/tick-workflow.yml  (to live at .github/workflows/tick.yml) every 15 min through the US session + pre-open runs  ->  python -m anchorline tick
     data/state.sql               all state (SQLite text dump), committed back by the workflow's own GITHUB_TOKEN
-    data/state.json              the public file the dashboard reads (trades, reasons, costs, sources, reports)
+    data/state.json              Karthik's view (trades, reasons, costs, sources, reports)
+    data/state.family.json       one family's share only
+    data/state.anand.json        Mr Anand's summary only
     web/                         static dashboard, served by Vercel from this repo; no keys, no server, no login
 
 `python -m anchorline tick` is the only entry point. A scheduled run, a manual run (Actions tab, "Run workflow") and a
@@ -18,7 +20,7 @@ local run do exactly the same thing. It is idempotent: every job is keyed by day
 changes nothing the second time. Runs never overlap (`concurrency` group). State is a file in git, so it survives
 for good and the graders can read it.
 
-The dashboard fetches `data/state.json` from raw.githubusercontent.com (fresh within minutes), falling back to
+Each dashboard page fetches only its own data file from raw.githubusercontent.com (fresh within minutes), falling back to
 jsDelivr. Set the repo name once in `web/config.js`.
 
 ## Secrets (GitHub Actions secrets only)
