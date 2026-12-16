@@ -5,161 +5,174 @@ const view = window.ANCHORLINE_VIEW || (() => {   // /karthik (Vercel rewrite), 
   const c = [location.pathname.replace(/\//g, ""), new URLSearchParams(location.search).get("v"), location.hash.slice(1)];
   return c.find(x => NAMES_OK.includes(x)) || "karthik";
 })();
-const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const fmt = (n, d = 2) => n == null ? "–" : Number(n).toLocaleString("en-US", {minimumFractionDigits: d, maximumFractionDigits: d});
 const usd = (n, d = 2) => n == null ? "–" : (n < 0 ? "−$" : "$") + fmt(Math.abs(n), d);
-const sgn = (n, d = 2, p = "") => n == null ? "–" : `<span class="${n > 0 ? "pos" : n < 0 ? "neg" : ""}">${n > 0 ? "▲ +" : n < 0 ? "▼ −" : ""}${p}${fmt(Math.abs(n), d)}</span>`;
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
 const safeUrl = u => /^https?:\/\//.test(u || "") ? u : "#";
-const ago = iso => iso ? new Date(iso).toLocaleString("en-GB", {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Kolkata"}) + " IST" : "–";
+const IST = {timeZone: "Asia/Kolkata"};
+const ago = iso => iso ? new Date(iso).toLocaleString("en-GB", {day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit", ...IST}) + " IST" : "–";
+const dayOf = iso => iso ? new Date(iso + (String(iso).length <= 10 ? "T00:00:00Z" : "")).toLocaleDateString("en-GB", {day: "numeric", month: "short", timeZone: "UTC"}) : "–";
+/* a change: sign and triangle say direction, colour says good or bad, zero is grey and unmarked */
+const delta = (n, d = 2, pre = "", suf = "") => {
+  if (n == null) return `<span class="flat">–</span>`;
+  const z = Math.abs(n) < Math.pow(10, -d) / 2;
+  if (z) return `<span class="flat">${pre}${fmt(0, d)}${suf}</span>`;
+  return `<span class="${n > 0 ? "up" : "down"}">${n > 0 ? "▲ +" : "▼ −"}${pre}${fmt(Math.abs(n), d)}${suf}</span>`;
+};
+const cell = (label, value, note = "", lead = false) =>
+  `<div class="cell${lead ? " lead" : ""}"><div class="l">${label}</div><div class="v">${value}</div>${note ? `<div class="n">${note}</div>` : ""}</div>`;
+const strip = (cells) => `<div class="strip" style="--n:${cells.length}">${cells.join("")}</div>`;
 
-/* numbers ease up from 0 (a one-shot spring-like settle); skipped for reduced motion */
-function countUp(el) {
-  const to = parseFloat(el.dataset.to), d = +el.dataset.d || 0, pre = el.dataset.pre || "", suf = el.dataset.suf || "";
-  if (reduce || isNaN(to)) { el.textContent = pre + fmt(to, d) + suf; return; }
-  const t0 = performance.now(), dur = 900;
-  (function f(t) {
-    const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 4);
-    el.textContent = pre + fmt(to * e, d) + suf;
-    if (p < 1) requestAnimationFrame(f);
-  })(t0);
-}
-const kpi = (l, v, note = "", extra = "") => `<div class="card kpi reveal">${`<div class="l">${l}</div>`}<div class="v">${v}</div>${note ? `<div class="n">${note}</div>` : ""}${extra}</div>`;
-const num = (v, d = 2, pre = "", suf = "") => `<span class="cu" data-to="${v}" data-d="${d}" data-pre="${pre}" data-suf="${suf}">${pre}${fmt(v, d)}${suf}</span>`;
-
-/* single-series line with crosshair + tooltip; no legend because there is one series */
-function line(pts, key, label) {
-  if (pts.length < 2) return `<div class="empty">The curve appears once the system has taken its first snapshots.</div>`;
-  const W = 760, H = 240, L = 54, R = 12, T = 12, B = 26;
-  const xs = pts.map((_, i) => L + i / (pts.length - 1) * (W - L - R));
-  const v = pts.map(p => p[key]);
-  let mn = Math.min(...v), mx = Math.max(...v); const pad = (mx - mn || 1) * .15; mn -= pad; mx += pad;
-  const y = n => T + (1 - (n - mn) / (mx - mn)) * (H - T - B);
-  const d = xs.map((x, i) => `${i ? "L" : "M"}${x.toFixed(1)},${y(v[i]).toFixed(1)}`).join(" ");
-  const area = `${d} L${xs.at(-1)},${H - B} L${xs[0]},${H - B} Z`;
-  const ticks = [0, .5, 1].map(f => mn + (mx - mn) * f);
-  const id = "c" + Math.random().toString(36).slice(2, 7);
-  const svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)} over time, from ${usd(v[0])} to ${usd(v.at(-1))}">
-   <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2456d6" stop-opacity=".16"/><stop offset="1" stop-color="#2456d6" stop-opacity="0"/></linearGradient></defs>
-   ${ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e3e0d6" stroke-width="1"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end" font-size="11" fill="#6b7385">${usd(t, 0)}</text>`).join("")}
-   <path d="${area}" fill="url(#${id})"/>
-   <path class="draw" style="--len:2400" d="${d}" fill="none" stroke="#2456d6" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-   <g class="xh" style="opacity:0"><line class="xl" y1="${T}" y2="${H - B}" stroke="#121826" stroke-opacity=".25"/><circle class="xc" r="4.5" fill="#2456d6" stroke="#fff" stroke-width="2"/></g>
-   <rect class="hit" x="${L}" y="0" width="${W - L - R}" height="${H}" fill="transparent"/></svg>`;
-  return `<div class="chart" data-pts='${JSON.stringify(pts.map((p, i) => [xs[i], y(v[i]), p.at, v[i]]))}' data-vw="${W}">${svg}<div class="tip"></div></div>`;
-}
-function wireCharts() {
-  document.querySelectorAll(".chart[data-pts]").forEach(c => {
-    const pts = JSON.parse(c.dataset.pts), W = +c.dataset.vw, svg = c.querySelector("svg"), tip = c.querySelector(".tip");
-    const g = svg.querySelector(".xh"), xl = svg.querySelector(".xl"), xc = svg.querySelector(".xc"), hit = svg.querySelector(".hit");
-    const move = e => {
-      const r = svg.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W;
-      let b = pts[0]; for (const p of pts) if (Math.abs(p[0] - x) < Math.abs(b[0] - x)) b = p;
-      g.style.opacity = 1; xl.setAttribute("x1", b[0]); xl.setAttribute("x2", b[0]); xc.setAttribute("cx", b[0]); xc.setAttribute("cy", b[1]);
-      tip.innerHTML = `<b>${usd(b[3])}</b>${ago(b[2])}`; tip.style.opacity = 1;
-      tip.style.left = b[0] / W * r.width + "px"; tip.style.top = b[1] / (r.height / r.width * W) * r.height + "px";
-    };
-    hit.addEventListener("pointermove", move); hit.addEventListener("pointerdown", move);
-    hit.addEventListener("pointerleave", () => { g.style.opacity = 0; tip.style.opacity = 0; });
+/* charts are drawn by charts.js after the markup is in place */
+let pending = [];
+const chartSlot = (spec, emptyText) => {
+  if (spec.kind === "line" && spec.pts.length < 2) return `<div class="empty">${emptyText}</div>`;
+  if (spec.kind === "bars" && !spec.rows.length) return `<div class="empty">${emptyText}</div>`;
+  pending.push(spec); return `<div class="chart" data-slot="${pending.length - 1}"></div>`;
+};
+function drawCharts() {
+  document.querySelectorAll(".chart[data-slot]").forEach(el => {
+    const s = pending[+el.dataset.slot]; if (!s || !window.Charts) return;
+    el.innerHTML = "";
+    if (s.kind === "line") {
+      const labels = s.pts.map(p => new Date(p.at).toLocaleString("en-GB", {day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", ...IST}));
+      const vals = s.pts.map(p => p[s.key]).concat(s.ref ? [s.ref.value] : []), lo = Math.min(...vals), hi = Math.max(...vals), pad = Math.max((hi - lo) * 0.3, hi * 0.0015);
+      Charts.line(el, {labels, series: [{name: s.name, values: s.pts.map(p => p[s.key])}], format: v => usd(v), tickFormat: v => "$" + fmt(v, 0), height: s.height || 236,
+        min: lo - pad, max: hi + pad, reference: s.ref});
+    } else {
+      Charts.bars(el, {labels: s.rows.map(r => r.day.slice(5)), values: s.rows.map(r => r.total_usd), format: v => usd(v, 3), tickFormat: v => "$" + fmt(v, Math.max(...s.rows.map(r => r.total_usd)) < 0.01 ? 4 : 3), height: 150, highlight: s.rows.length - 1});
+    }
   });
 }
-function bars(rows, key, fmtv, label) {
-  if (!rows.length) return `<div class="empty">No runs recorded yet.</div>`;
-  const W = 520, H = 170, B = 24, mx = Math.max(...rows.map(r => r[key])) || 1, bw = Math.min(56, (W - 20) / rows.length - 12);
-  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${rows.map((r, i) => {
-    const h = r[key] / mx * (H - B - 22), x = 10 + i * ((W - 20) / rows.length) + ((W - 20) / rows.length - bw) / 2;
-    return `<path d="M${x},${H - B} v${-Math.max(h, 1)} q0,-4 4,-4 h${bw - 8} q4,0 4,4 v${Math.max(h, 1)} z" fill="#2456d6"/>
-    <text x="${x + bw / 2}" y="${H - B - h - 8}" text-anchor="middle" font-size="11.5" fill="#121826" font-weight="600">${fmtv(r[key])}</text>
-    <text x="${x + bw / 2}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#6b7385">${esc(r.day.slice(5))}</text>`;
-  }).join("")}</svg>`;
+
+/* the road to 20: one slot per required finished trade; blue = finished, outlined = open, grey = still to come */
+function road(d) {
+  const t = d.stats.target, tr = d.trades.filter(x => x.status !== "cancelled");
+  const done = tr.filter(x => x.status === "completed"), live = tr.filter(x => x.status !== "completed");
+  const n = Math.max(t, done.length + live.length);
+  const slot = (x, cls) => `<li class="${cls}" title="${esc(x.symbol)}"><b>${esc(x.symbol)}</b><span class="num">${cls === "done" ? `${x.pnl >= 0 ? "+" : "−"}$${fmt(Math.abs(x.pnl), 0)}` : "open"}</span></li>`;
+  const items = [...done.map(x => slot(x, "done")), ...live.map(x => slot(x, "live"))];
+  while (items.length < n) items.push(`<li aria-hidden="true"></li>`);
+  return `<ol class="road" aria-label="${done.length} of ${t} required trades finished">${items.join("")}</ol>
+   <div class="key"><span><i class="d"></i>Finished ${done.length}</span><span><i class="o"></i>Open ${live.length}</span><span><i></i>To go ${Math.max(0, t - done.length)}</span></div>`;
 }
 
+const CAP = 7;
+function capped(rows, render, cols) {
+  const body = rows.map((r, i) => render(r, i >= CAP)).join("");
+  const more = rows.length > CAP ? `<button class="more" type="button" data-more="${rows.length}">Show all ${rows.length}</button>` : "";
+  return {body, more};
+}
 function tradeRows(trades) {
-  if (!trades.length) return `<tr><td colspan="6" class="empty">No trades yet. A quiet day is allowed: the system only trades on a verified catalyst.</td></tr>`;
+  if (!trades.length) return `<tr><td colspan="6"><div class="empty">No trades yet. A quiet day is allowed: the system only trades on a verified catalyst.</div></td></tr>`;
   return trades.map(t => {
-    const st = t.status === "completed" ? "" : `<span class="chip open">${esc(t.status.replace("_", " "))}</span>`;
-    return `<tr class="trade" tabindex="0" data-id="${t.id}"><td>${t.id}<td><b>${esc(t.symbol)}</b> ${st}<td>${t.entry_price ? usd(t.entry_price) : "–"}<td>${t.exit_price ? usd(t.exit_price) : "–"}
-    <td>${t.pnl == null ? "–" : sgn(t.pnl, 2, "$") + ` <span class="muted">(${fmt(t.pnl_pct)}%)</span>`}<td><a href="${esc(safeUrl(t.news_url))}" target="_blank" rel="noopener">${esc(t.news_title)}</a></tr>
-    <tr class="detail" id="d${t.id}" hidden><td><td colspan="5"><div class="why"><b>Catalyst score:</b> ${t.catalyst_score == null ? "–" : fmt(t.catalyst_score)} <span class="muted">(bar at entry ${t.min_score == null ? "–" : fmt(t.min_score)})</span><br><b>Liquidity:</b> ${esc(t.liquidity_note || "–")}<br><b>Why:</b> ${esc(t.reason)}<br><b>News published:</b> ${esc(t.news_published_at)} · <b>Source:</b> ${esc(t.source_id)}
-    ${t.exit_reason ? `<br><b>Exit:</b> ${esc(t.exit_reason)}` : ""}<br><span class="muted">Broker orders: ${esc(t.entry_order_id)} / ${esc(t.exit_order_id || "–")}</span></div></tr>`;
+    const pill = t.status === "completed" ? "" : ` <span class="pill open">${esc(t.status.replace(/_/g, " "))}</span>`;
+    return `<tr class="row" tabindex="0" aria-expanded="false" data-id="${t.id}"><td class="id num">${t.id}</td><td><b>${esc(t.symbol)}</b>${pill}</td>
+     <td class="r num">${t.entry_price ? usd(t.entry_price) : "–"}</td><td class="r num">${t.exit_price ? usd(t.exit_price) : "–"}</td>
+     <td class="r num">${t.pnl == null ? `<span class="flat">–</span>` : `${delta(t.pnl, 2, "$")}<span class="s sub" style="display:block;font-size:12px">${fmt(t.pnl_pct)}%</span>`}</td>
+     <td><a class="news" href="${esc(safeUrl(t.news_url))}" target="_blank" rel="noopener">${esc(t.news_title)}</a></td></tr>
+     <tr class="why" id="d${t.id}" hidden><td></td><td colspan="5"><dl>
+      <dt>Catalyst score</dt><dd class="num">${t.catalyst_score == null ? "–" : fmt(t.catalyst_score)} <span class="sub">(bar at entry ${t.min_score == null ? "–" : fmt(t.min_score)})</span></dd>
+      <dt>Liquidity</dt><dd>${esc(t.liquidity_note || "–")}</dd><dt>Why</dt><dd>${esc(t.reason)}</dd>
+      <dt>News published</dt><dd>${esc(t.news_published_at)} · source ${esc(t.source_id)}</dd>
+      ${t.exit_reason ? `<dt>Exit</dt><dd>${esc(t.exit_reason)}</dd>` : ""}
+      <dt>Broker orders</dt><dd><code>${esc(t.entry_order_id)}</code> / <code>${esc(t.exit_order_id || "–")}</code></dd></dl></td></tr>`;
   }).join("");
 }
-function wireRows() {
-  document.querySelectorAll("tr.trade").forEach(r => {
-    const go = () => { const d = $("#d" + r.dataset.id); d.hidden = !d.hidden; };
-    r.addEventListener("click", e => { if (e.target.tagName !== "A") go(); });
-    r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
-  });
-}
-function trustBar(t) { return `<div class="trust"><div class="t"><i data-w="${(t * 100).toFixed(0)}"></i></div><b>${fmt(t)}</b></div>`; }
+const trustCell = t => `<div class="trust"><span class="t"><i style="width:${(t * 100).toFixed(0)}%"></i></span><span class="num">${fmt(t)}</span></div>`;
+const ORDER = {followed: 0, candidate: 1, dropped: 2};
 
 function karthik(d) {
-  const s = d.stats, today = d.costs.at(-1), tot = d.costs.reduce((a, c) => a + c.total_usd, 0);
-  return `<h1>Every trade, and why</h1><p class="sub">Karthik's full view. Window ${d.window[0]} to ${d.window[1]}. A completed trade means both the buy and the sell were filled at the broker.</p>
-  <div class="grid kpis">
-   ${kpi("Portfolio", `$${num(s.equity)}`, `started $100,000.00`)}
-   ${kpi("Return", `<span class="${s.return_pct >= 0 ? "pos" : "neg"}">${s.return_pct >= 0 ? "▲" : "▼"} ${num(Math.abs(s.return_pct), 2, "", "%")}</span>`, `realised ${usd(s.realised_pnl)}`)}
-   ${kpi("Completed trades", `${num(s.completed, 0)}<span class="muted" style="font-size:.55em"> / ${s.target}</span>`, `${s.open} open now`, `<div class="bar"><i data-w="${Math.min(100, s.completed / s.target * 100)}"></i></div>`)}
-   ${kpi("Cost today", today ? usd(today.total_usd, 3) : "–", today ? `${today.runs} runs · ${today.api_calls} API calls` : "no runs yet")}
-  </div>
-  <div class="grid cols" style="margin-bottom:16px">
-   <div class="card reveal" style="--i:4"><h2>Portfolio value</h2>${line(d.curve, "equity", "Portfolio value")}</div>
-   <div class="card reveal" style="--i:5"><h2>Daily cost of running the system</h2>${bars(d.costs, "total_usd", v => usd(v, 3), "Daily running cost in US dollars")}
-    <p class="note">Runner time at GitHub's list price ($0.008/min; free on a public repo), hosting $0, no AI model calls, from ${d.costs.reduce((a, c) => a + c.runs, 0)} recorded runs. Total so far ${usd(tot, 3)}.</p></div>
-  </div>
-  <div class="card reveal" style="--i:6;margin-bottom:16px"><h2>Trades <span class="muted" style="font-weight:450">· select a row for the full reason</span></h2>
-   <div class="scroll"><table><thead><tr><th>#<th>Stock<th>Buy<th>Sell<th>Result<th>News behind it</thead><tbody>${tradeRows(d.trades)}</tbody></table></div></div>
-  <div class="grid cols" style="margin-bottom:16px">
-   <div class="card reveal" style="--i:7"><h2>News sources: followed, dropped, trusted</h2><div class="scroll"><table><thead><tr><th>Source<th>Status<th>Trust<th>Why</thead><tbody>
-    ${d.sources.map(x => `<tr><td>${esc(x.name)}<td><span class="chip ${x.status === "followed" ? "on" : x.status === "dropped" ? "off" : ""}">${esc(x.status)}</span><td>${trustBar(x.trust)}<td class="muted">${esc(x.status_reason)}${x.trades_n ? ` · ${x.trades_n} closed` : ""}</tr>`).join("")}</tbody></table></div>
-    <p class="note">Trust falls when a source's news leads to a losing trade, and a source whose trust falls too far is dropped.</p></div>
-   <div class="card reveal" style="--i:8"><h2>Changes to the pilot's conditions</h2>
-    ${d.directives.length ? d.directives.map(x => `<p style="margin:0 0 10px"><b>${esc(x.subject || "Email")}</b><br><span class="muted">${ago(x.at)} · from ${esc(x.from_addr)}</span><br><code>${esc(x.changes)}</code>${x.note !== "[]" ? `<br><span class="neg">Not understood: ${esc(x.note)}</span>` : ""}</p>`).join("") : `<div class="empty">None received yet.</div>`}
-    <h2 style="margin-top:16px">Rules in force</h2><p class="note" style="margin:0">Max stock ${d.conditions.max_position_pct}% · hold up to ${d.conditions.max_hold_trading_days} trading days · cash floor ${d.conditions.cash_floor_pct}% · trading ${d.conditions.trading_enabled ? "on" : "paused"}</p></div>
-  </div>
-  <div class="card reveal" style="--i:9;margin-bottom:16px"><h2>Names excluded, and the exact rule that failed</h2><p class="note" style="margin-top:0">Liquidity rule: ${esc(d.liquidity_rule)}. Other rules: the article link must open logged out; the stock must be tradable and fractionable. Catalyst bar: ${fmt(d.conditions.min_signal_score)}.</p>
-   ${d.excluded.length ? `<div class="scroll"><table><thead><tr><th>Stock<th>Score<th>Why excluded<th>News</thead><tbody>${d.excluded.map(x => `<tr><td><b>${esc(x.symbol)}</b><td>${fmt(x.score)}<td>${esc(x.exclusion)}<td><a href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a></tr>`).join("")}</tbody></table></div>` : `<div class="empty">Nothing excluded yet.</div>`}</div>
-  <div class="card reveal" style="--i:10"><h2>Evening reports sent</h2>${d.reports.length ? `<table><tbody>${d.reports.map(r => `<tr><td>${esc(r.day)}<td>${esc(r.subject)}<td>${ago(r.sent_at)}</tr>`).join("")}</tbody></table>` : `<div class="empty">None yet.</div>`}</div>`;
+  const s = d.stats, today = d.costs.at(-1), tot = d.costs.reduce((a, c) => a + c.total_usd, 0), runs = d.costs.reduce((a, c) => a + c.runs, 0);
+  const src = capped([...d.sources].sort((a, b) => (ORDER[a.status] ?? 1) - (ORDER[b.status] ?? 1)), (x, h) =>
+    `<tr${h ? ' class="extra" hidden' : ""}><td>${esc(x.name)}</td><td><span class="pill ${x.status === "followed" ? "on" : x.status === "dropped" ? "off" : ""}">${esc(x.status)}</span></td><td class="r">${trustCell(x.trust)}</td><td class="sub">${esc(x.status_reason)}${x.trades_n ? ` · ${x.trades_n} closed` : ""}</td></tr>`);
+  const exc = capped(d.excluded, (x, h) =>
+    `<tr${h ? ' class="extra" hidden' : ""}><td><b>${esc(x.symbol)}</b></td><td class="r num">${fmt(x.score)}</td><td>${esc(x.exclusion)}</td><td><a class="news" href="${esc(safeUrl(x.url))}" target="_blank" rel="noopener">${esc(x.title)}</a></td></tr>`);
+  const c = d.conditions;
+  return {
+    title: "Every trade, and why",
+    sub: `${s.completed} of ${s.target} required trades finished, ${s.open} open now. Window ${dayOf(d.window[0])} to ${dayOf(d.window[1])}. A trade counts only when the buy and the sell both filled at the broker.`,
+    body: strip([
+      cell("Portfolio value", usd(s.equity), `started at $100,000.00`, true),
+      cell("Return", delta(s.return_pct, 2, "", "%"), `realised ${usd(s.realised_pnl)}`),
+      cell("Finished trades", `${s.completed}<span class="sub"> of ${s.target}</span>`, `${s.open} open now`),
+      cell("Cost today", today ? usd(today.total_usd, 3) : "–", today ? `${today.runs} runs · ${today.api_calls} API calls` : "no runs yet")]) +
+    `<div class="grid"><div class="card fillbox"><div class="head"><h2>Portfolio value</h2><span>from $100,000.00</span></div>
+      ${chartSlot({kind: "line", pts: d.curve, key: "equity", name: "Portfolio value", ref: {value: 100000, label: "Start $100,000"}}, "The curve appears once the system has taken its first snapshots.")}</div>
+     <div class="card"><div class="head"><h2>Road to 20 finished trades</h2><span>${Math.max(0, s.target - s.completed)} to go</span></div>${road(d)}</div></div>
+     <div class="card" style="margin-bottom:var(--gap)"><div class="head"><h2>Trades</h2><span>Select a row for the full reason</span></div>
+      <div class="scroll"><table><thead><tr><th>#</th><th>Stock</th><th class="r">Bought at</th><th class="r">Sold at</th><th class="r">Result</th><th>News behind it</th></tr></thead><tbody>${tradeRows(d.trades)}</tbody></table></div></div>
+     <div class="grid"><div class="card"><div class="head"><h2>News sources</h2><span>${d.sources.filter(x => x.status === "followed").length} followed · ${d.sources.filter(x => x.status === "dropped").length} dropped</span></div>
+       <div class="scroll"><table><thead><tr><th>Source</th><th>Status</th><th class="r">Trust</th><th>Basis</th></tr></thead><tbody>${src.body}</tbody></table></div>${src.more}
+       <p class="note">Trust falls when a source's news leads to a losing trade; a source whose trust falls too far is dropped.</p></div>
+      <div class="stack"><div class="card"><div class="head"><h2>Changes to the conditions</h2><span>from Karthik's emails</span></div>
+       ${d.directives.length ? `<ul class="list">${d.directives.map(x => `<li><div><b>${esc(x.subject || "Email")}</b><span class="s">${ago(x.at)} · from ${esc(x.from_addr)}</span><code>${esc(x.changes)}</code>${x.note !== "[]" ? `<span class="s down">Not understood: ${esc(x.note)}</span>` : ""}</div></li>`).join("")}</ul>` : `<div class="empty">None received yet.</div>`}
+       <h2 style="margin:16px 0 4px">Rules in force</h2>
+       <div class="kv"><span>Largest stock</span><b class="num">${c.max_position_pct}%</b></div><div class="kv"><span>Hold at most</span><b class="num">${c.max_hold_trading_days} trading days</b></div>
+       <div class="kv"><span>Cash floor</span><b class="num">${c.cash_floor_pct}%</b></div><div class="kv"><span>Trading</span><b>${c.trading_enabled ? "on" : "paused"}</b></div>
+       <div class="kv"><span>Catalyst bar</span><b class="num">${fmt(c.min_signal_score)}</b></div></div>
+       <div class="card"><div class="head"><h2>Evening reports sent</h2></div>${d.reports.length ? `<ul class="list">${d.reports.map(r => `<li><div>${esc(r.subject)}<span class="s">${esc(r.day)}</span></div><span class="sub num" style="white-space:nowrap">${ago(r.sent_at)}</span></li>`).join("")}</ul>` : `<div class="empty">None yet. The first goes out before the 09:30 ET open.</div>`}</div></div></div>
+     <div class="grid${d.excluded.length ? "" : " top"}"><div class="card"><div class="head"><h2>Names excluded, and the rule that failed</h2><span>${d.excluded.length} names</span></div>
+       <p class="note" style="margin:0 0 12px">Liquidity rule: ${esc(d.liquidity_rule)}. Also required: the article link opens logged out, and the stock is tradable and fractionable.</p>
+       ${d.excluded.length ? `<div class="scroll"><table><thead><tr><th>Stock</th><th class="r">Score</th><th>Why excluded</th><th>News</th></tr></thead><tbody>${exc.body}</tbody></table></div>${exc.more}` : `<div class="empty">Nothing excluded yet.</div>`}</div>
+      <div class="card"><div class="head"><h2>Cost of running it, per day</h2><span>${usd(tot, 3)} so far</span></div>
+        ${chartSlot({kind: "bars", rows: d.costs}, "No runs recorded yet.")}
+        <p class="note">Runner time at GitHub's list price ($0.008/min, free on a public repo), hosting $0, no AI model calls. From ${runs} recorded runs.</p></div></div>`};
 }
 function family(d) {
-  return `<h1>${esc(d.family)}</h1><p class="sub">This view shows this family's share only.</p>
-  <div class="card reveal" style="margin-bottom:16px"><div class="kpi"><div class="l">Current value of your share</div></div><div class="big">$${num(d.value)}</div>
-   <p class="sub" style="margin:8px 0 0">${sgn(d.gain, 2, "$")} · ${sgn(d.return_pct, 2, "")}% since the pilot began · started at ${usd(d.start_value)}</p></div>
-  <div class="grid kpis">${kpi("Your share of the portfolio", num(d.share_pct, 4, "", "%"))}${kpi("Cash in your share", usd(d.cash))}${kpi("Trades finished", num(d.completed, 0), `${d.open} positions open`)}</div>
-  <div class="card reveal" style="--i:3"><h2>Value of your share</h2>${line(d.curve, "value", "Value of your share")}</div>`;
+  return {
+    title: esc(d.family), sub: "This view shows this family's share only: exactly 1/14 of the portfolio.",
+    body: strip([
+      cell("Value of your share", usd(d.value), `started at ${usd(d.start_value)}`, true),
+      cell("Gain since the pilot began", `${delta(d.gain, 2, "$")}`, `${delta(d.return_pct, 2, "", "%")} on ${usd(d.start_value)}`),
+      cell("Cash in your share", usd(d.cash), "settled cash")]) +
+    `<div class="grid top"><div class="card"><div class="head"><h2>Value of your share</h2><span>from ${usd(d.start_value)}</span></div>
+      ${chartSlot({kind: "line", pts: d.curve, key: "value", name: "Value of your share", ref: {value: d.start_value, label: "Start"}}, "The curve appears once the system has taken its first snapshots.")}</div>
+     <div class="card"><div class="head"><h2>Your share</h2></div><div class="big">${fmt(d.share_pct, 4)}%</div>
+      <p class="note" style="margin:4px 0 12px">One of 14 equal family shares of the portfolio.</p>
+      <div class="kv"><span>Trades finished</span><b class="num">${d.completed}</b></div><div class="kv"><span>Positions open</span><b class="num">${d.open}</b></div></div></div>`};
 }
 function anand(d) {
   const s = d.stats;
-  return `<h1>How the portfolio is doing</h1><p class="sub">A summary for Mr Anand.</p>
-  <div class="card reveal" style="margin-bottom:16px"><div class="kpi"><div class="l">Portfolio value</div></div><div class="big">$${num(s.equity)}</div>
-   <p class="sub" style="margin:8px 0 0">${sgn(s.equity - 100000, 2, "$")} · ${sgn(s.return_pct, 2, "")}% from $100,000.00</p></div>
-  <div class="grid kpis">${kpi("Trades finished", `${num(s.completed, 0)}<span class="muted" style="font-size:.55em"> / ${s.target}</span>`, "needed before the committee can judge", `<div class="bar"><i data-w="${Math.min(100, s.completed / s.target * 100)}"></i></div>`)}
-   ${kpi("Winning trades", s.win_rate == null ? "–" : num(s.win_rate, 0, "", "%"), "of finished trades")}${kpi("Open now", num(s.open, 0), "positions held")}</div>
-  <div class="grid cols"><div class="card reveal" style="--i:4"><h2>Portfolio value</h2>${line(d.curve, "equity", "Portfolio value")}</div>
-   <div class="card reveal" style="--i:5"><h2>Latest finished trades</h2>${d.recent.length ? `<table><tbody>${d.recent.map(t => `<tr><td><b>${esc(t.symbol)}</b><td>${sgn(t.pnl, 2, "$")}<td class="muted">${esc(t.exit_reason)}</tr>`).join("")}</tbody></table>` : `<div class="empty">None yet.</div>`}</div></div>`;
+  return {
+    title: "How the portfolio is doing", sub: "A summary for Mr Anand.",
+    body: strip([
+      cell("Portfolio value", usd(s.equity), "started at $100,000.00", true),
+      cell("Return since the start", delta(s.return_pct, 2, "", "%"), `${delta(s.equity - 100000, 2, "$")} on $100,000.00`),
+      cell("Finished trades", `${s.completed}<span class="sub"> of ${s.target}</span>`, "needed before the committee can judge"),
+      cell("Winning trades", s.win_rate == null ? `<span class="flat">–</span>` : `${fmt(s.win_rate, 0)}%`, s.win_rate == null ? "none finished yet" : "of finished trades")]) +
+    `<div class="grid top"><div class="card"><div class="head"><h2>Portfolio value</h2><span>from $100,000.00</span></div>
+      ${chartSlot({kind: "line", pts: d.curve, key: "equity", name: "Portfolio value", ref: {value: 100000, label: "Start $100,000"}}, "The curve appears once the system has taken its first snapshots.")}</div>
+     <div class="card"><div class="head"><h2>Latest finished trades</h2><span>${s.open} open now</span></div>${d.recent.length ? `<ul class="list">${d.recent.map(t => `<li><div><b>${esc(t.symbol)}</b><span class="s">${esc(t.exit_reason)}</span></div><span class="num">${delta(t.pnl, 2, "$")}</span></li>`).join("")}</ul>` : `<div class="empty">None finished yet.</div>`}</div></div>`};
 }
 const VIEWS = {karthik, family, anand};
 const NAMES = {karthik: "Karthik", family: "Family", anand: "Mr Anand"};
+const MARK = `<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M6 11h12M4 14c0 3.5 3.6 6 8 6s8-2.5 8-6"/></svg>`;
 
-function chrome(inner, demo, gen) {
+function chrome(v, demo, gen) {
   const nav = Object.keys(VIEWS).map(k => `<a href="/${k}" ${k === view ? 'aria-current="page"' : ""}>${NAMES[k]}</a>`).join("");
-  return `<div class="wrap"><header class="top"><div class="brand"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v10M3 9c0 2.5 2.2 4 5 4s5-1.5 5-4M5.5 5h5"/></svg></div><div>Anchorline Capital<small>News-driven paper pilot · not investment advice</small></div></div>
-  <nav class="seg" aria-label="Views">${nav}<span class="pill"></span></nav></header>${gen ? `<p class="muted asof">Data as of ${ago(gen)} · updated by the scheduled run, about every 15 minutes in market hours</p>` : ""}${demo ? `<div class="banner" role="status">DEMO DATA: invented rows for a local preview. Not the real pilot.</div>` : ""}${inner}</div>`;
+  return `<div class="col"><header class="bar"><a class="brand" href="/">${MARK}<span>Anchorline<span class="x"> Capital</span> <small>News-driven paper pilot</small></span></a><nav class="views" aria-label="Views">${nav}</nav></header>
+   ${demo ? `<div class="notice" role="status">Demo data: invented rows for a local preview. Not the real pilot.</div>` : ""}
+   <div class="title"><div><h1>${v.title}</h1><p>${v.sub}</p></div>${gen ? `<span class="stamp">Updated ${ago(gen)}</span>` : ""}</div>${v.body}
+   <p class="foot">Paper trading only. Not investment advice. Refreshes by itself every two minutes; the system writes new data about every 15 minutes in market hours.</p></div>`;
 }
-function settle() {
-  document.querySelectorAll(".cu").forEach(countUp);
-  requestAnimationFrame(() => document.querySelectorAll("[data-w]").forEach(e => e.style.width = e.dataset.w + "%"));
-  const cur = document.querySelector(".seg a[aria-current]"), pill = document.querySelector(".seg .pill");
-  if (cur && pill) { pill.style.left = cur.offsetLeft + "px"; pill.style.width = cur.offsetWidth + "px"; }
-  wireCharts(); wireRows();
+function wire() {
+  document.querySelectorAll("tr.row").forEach(r => {
+    const go = () => { const w = $("#d" + r.dataset.id); w.hidden = !w.hidden; r.setAttribute("aria-expanded", String(!w.hidden)); };
+    r.addEventListener("click", e => { if (e.target.closest("a")) return; go(); });
+    r.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+  document.querySelectorAll("button[data-more]").forEach(b => b.addEventListener("click", () => {
+    const rows = b.previousElementSibling.querySelectorAll("tr.extra"), open = rows[0] && !rows[0].hidden;
+    rows.forEach(x => x.hidden = open); b.textContent = open ? `Show all ${b.dataset.more}` : "Show fewer";
+  }));
 }
 // Each view reads only its own file (state.json = Karthik, state.family.json, state.anand.json) in the public repo, committed by the scheduled workflow.
 // No keys, no server. raw.githubusercontent.com is fresh within minutes; jsDelivr is the fallback (it caches longer).
 const CFG = window.ANCHORLINE || {};
 const FILE = {karthik: "state.json", family: "state.family.json", anand: "state.anand.json"}[view] || "state.json";
 function dataUrls() {
-  const t = Date.now();
-  const u = [];
+  const t = Date.now(), u = [];
   if (CFG.repo) {
     u.push(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || "main"}/data/${FILE}?t=${t}`);
     u.push(`https://cdn.jsdelivr.net/gh/${CFG.repo}@${CFG.branch || "main"}/data/${FILE}?t=${t}`);
@@ -177,14 +190,21 @@ async function getState() {
   if (!ok.length) throw new Error("state.json unreachable");
   return ok.reduce((a, b) => (String(b.generated_at) > String(a.generated_at) ? b : a));
 }
+let lastGood = null;
 async function load(first) {
   try {
     const all = await getState();
     const d = {...all[view], demo: all.demo, generated_at: all.generated_at};
-    if (!first && document.querySelector("tr.detail:not([hidden])")) return;   // don't collapse what someone is reading
+    lastGood = all.generated_at;
+    if (!first && document.querySelector("tr.why:not([hidden]), tr.extra:not([hidden])")) return;   // don't collapse what someone is reading
     document.title = `${NAMES[view] || "Dashboard"} · Anchorline Capital`;
+    pending = [];
     $("#app").innerHTML = chrome((VIEWS[view] || karthik)(d), d.demo, d.generated_at);
-    settle();
-  } catch (e) { $("#app").innerHTML = chrome(`<div class="card empty">Could not load data/state.json yet. Retrying.</div>`, false); }
+    wire(); drawCharts();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { pending.length && drawCharts(); });
+  } catch (e) {
+    const note = lastGood ? `Couldn't refresh the data. Showing the copy from ${ago(lastGood)}.` : "Couldn't load the data yet. Retrying.";
+    if (first || !lastGood) $("#app").innerHTML = chrome({title: NAMES[view] || "Dashboard", sub: note, body: `<div class="card"><div class="empty">${note} <button class="more" type="button" onclick="load(true)" style="margin:0 0 0 8px">Retry</button></div></div>`}, false);
+  }
 }
 load(true); setInterval(() => load(false), 120000);
