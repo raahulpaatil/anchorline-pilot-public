@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-16T21:01:07.099786+00:00",
+ "generated_at": "2026-12-16T21:16:02.411534+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -17,13 +17,13 @@
   },
   "costs": [
    {
-    "api_calls": 1790,
-    "compute_usd": 0.051773110281600004,
+    "api_calls": 1791,
+    "compute_usd": 0.05180849439986667,
     "day": "2026-12-16",
     "hosting_usd": 0.0,
-    "runs": 157,
-    "seconds": 388.3,
-    "total_usd": 0.051773110281600004
+    "runs": 160,
+    "seconds": 388.6,
+    "total_usd": 0.05180849439986667
    }
   ],
   "curve": [
@@ -86,6 +86,11 @@
     "at": "2026-12-16T20:31:21.515384+00:00",
     "cash": 84539.0,
     "equity": 98573.63
+   },
+   {
+    "at": "2026-12-16T21:16:02.910513+00:00",
+    "cash": 84539.0,
+    "equity": 98580.21
    }
   ],
   "directives": [],
@@ -1446,10 +1451,10 @@
    },
    "cash": 84539.0,
    "completed": 6,
-   "equity": 98573.63,
+   "equity": 98580.21,
    "open": 2,
    "realised_pnl": -1465.42,
-   "return_pct": -1.426369999999999,
+   "return_pct": -1.4197899999999986,
    "start": 100000.0,
    "target": 20,
    "win_rate": 0.0,
