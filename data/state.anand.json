@@ -10,6 +10,11 @@
     "at": "2026-12-16T15:02:23.829739+00:00",
     "cash": 77850.57,
     "equity": 98770.54
+   },
+   {
+    "at": "2026-12-16T16:01:21.983023+00:00",
+    "cash": 84539.0,
+    "equity": 98489.78
    }
   ],
   "recent": [
@@ -42,11 +47,11 @@
     "symbol": "BKV"
    },
    {
-    "exit_filled_at": "2026-12-16T15:02:17.188119896Z",
-    "exit_reason": "stop-loss -3.58%",
-    "pnl": -280.31,
-    "pnl_pct": -4.004,
-    "symbol": "ABM"
+    "exit_filled_at": "2026-12-16T16:01:07.719759058Z",
+    "exit_reason": "stop-loss -4.37%",
+    "pnl": -311.07,
+    "pnl_pct": -4.444,
+    "symbol": "APP"
    }
   ],
   "stats": {
@@ -55,12 +60,12 @@
     "pnl_pct": -2.195,
     "symbol": "NDSN"
    },
-   "cash": 77850.57,
-   "completed": 5,
-   "equity": 98770.54,
-   "open": 3,
-   "realised_pnl": -1154.35,
-   "return_pct": -1.2294600000000044,
+   "cash": 84539.0,
+   "completed": 6,
+   "equity": 98489.78,
+   "open": 2,
+   "realised_pnl": -1465.42,
+   "return_pct": -1.5102200000000066,
    "start": 100000.0,
    "target": 20,
    "win_rate": 0.0,
@@ -72,5 +77,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-16T15:02:07.182803+00:00"
+ "generated_at": "2026-12-16T16:01:02.258560+00:00"
 }
