@@ -23,6 +23,7 @@ CREATE TABLE runs(
   id INTEGER PRIMARY KEY, job TEXT, day TEXT, started_at TEXT, ended_at TEXT,
   duration_s REAL, api_calls INTEGER, llm_tokens INTEGER, cost_usd REAL, ok INTEGER, note TEXT);
 INSERT INTO "runs" VALUES(1,'mail','2026-12-16','2026-12-16T09:03:10+00:00','2026-12-16T09:03:12.624866+00:00',1.908,0,0,2.54431065199999808e-04,1,'2 new mail, 0 directive(s)');
+INSERT INTO "runs" VALUES(2,'mail','2026-12-16','2026-12-16T09:28:11+00:00','2026-12-16T09:28:12.008632+00:00',0.464,0,0,6.18315078666664e-05,0,'error: b''[ALERT] Invalid credentials (Failure)''');
 CREATE TABLE source_log(
   id INTEGER PRIMARY KEY, at TEXT, source_id TEXT, event TEXT, detail TEXT, trust REAL);
 CREATE TABLE sources(
