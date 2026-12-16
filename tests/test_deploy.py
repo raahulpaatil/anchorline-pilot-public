@@ -228,3 +228,116 @@ class AuditFixes(unittest.TestCase):
         self.assertEqual(db.one("SELECT status FROM trades")["status"], "pending_exit")
         p.reconcile(NOW)
         self.assertEqual(db.one("SELECT status FROM trades")["status"], "completed")
+
+
+class Serverless(unittest.TestCase):
+    def _run(self, blob, broker=None, mail=None, now=NOW, **kw):
+        from anchorline import serverless as sv
+        from anchorline.mailer import FakeMailbox
+        p, db, b, _ = make(HOT)
+        return sv.run_tick(blob, broker or b, mail or FakeMailbox(), lambda bud: p.http, now,
+                           resolver=p.resolver, **kw), b
+
+    def test_state_round_trips_through_blob_and_second_call_does_not_repeat(self):
+        from anchorline.blobstore import MemBlob
+        blob = MemBlob(clock=lambda: NOW)
+        (code, summ), b = self._run(blob)
+        self.assertEqual(code, 200, summ)
+        self.assertIn("state/state.sql", blob.files)
+        db = store.from_text(blob.files["state/state.sql"][0].decode())
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM trades")["c"], 1)
+        (code2, _), _ = self._run(blob, broker=b)               # same broker (same account), later call
+        self.assertEqual(code2, 200)
+        db = store.from_text(blob.files["state/state.sql"][0].decode())
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM trades")["c"], 1)         # no double trade
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM reports")["c"], 1)        # no double report
+
+    def test_published_files_are_one_per_view_and_in_blob(self):
+        from anchorline.blobstore import MemBlob
+        blob = MemBlob(clock=lambda: NOW); self._run(blob)
+        for path, own in (("export/state.json", "karthik"), ("export/state.family.json", "family"),
+                          ("export/state.anand.json", "anand")):
+            doc = json.loads(blob.files[path][0])
+            self.assertEqual({k for k in doc if k in ("karthik", "family", "anand")}, {own})
+
+    def test_two_calls_at_once_only_one_runs(self):
+        from anchorline import lock
+        from anchorline.blobstore import MemBlob
+        blob = MemBlob(clock=lambda: NOW)
+        h = lock.acquire(blob, "first", NOW)
+        self.assertIsNotNone(h)
+        (code, summ), _ = self._run(blob)                       # lock held: the second caller must do nothing
+        self.assertEqual((code, summ["status"]), (409, "busy"))
+        self.assertNotIn("state/state.sql", blob.files)
+        lock.release(blob, h)
+        (code, _), _ = self._run(blob)
+        self.assertEqual(code, 200)
+        self.assertNotIn("lock/tick.json", blob.files)           # released after the run
+
+    def test_expired_lock_is_taken_over_by_exactly_one(self):
+        from datetime import timedelta
+        from anchorline import lock
+        from anchorline.blobstore import MemBlob
+        blob = MemBlob(clock=lambda: NOW - timedelta(seconds=300))
+        lock.acquire(blob, "dead", NOW - timedelta(seconds=300))
+        blob.clock = lambda: NOW
+        a = lock.acquire(blob, "a", NOW)
+        b2 = lock.acquire(blob, "b", NOW)
+        self.assertIsNotNone(a); self.assertIsNone(b2)
+
+    def test_bad_alpaca_key_stops_before_any_job_and_releases_lock(self):
+        from anchorline.blobstore import MemBlob
+        from anchorline.broker import BrokerError
+        blob = MemBlob(clock=lambda: NOW)
+        p, db, b, _ = make(HOT)
+        def boom(): raise BrokerError("GET /v2/account -> 401")
+        b.account = boom
+        (code, summ), _ = self._run(blob, broker=b)
+        self.assertEqual((code, summ["status"]), (502, "alpaca_auth_or_connection_failed"))
+        self.assertNotIn("lock/tick.json", blob.files)
+
+    def test_token_check(self):
+        from anchorline import serverless as sv
+        self.assertTrue(sv.token_ok("s3cret", "s3cret"))
+        self.assertFalse(sv.token_ok("", "s3cret"))
+        self.assertFalse(sv.token_ok("s3cret", ""))      # an unset token matches nothing
+        self.assertFalse(sv.token_ok("nope", "s3cret"))
+
+    def test_out_of_time_never_records_a_bad_link_or_dropped_source(self):
+        from anchorline.budget import Budget
+        from anchorline.net import Http
+        h = Http(Budget(-1))                               # already out of time
+        self.assertEqual(h.get("https://example.com")[3], "time budget used up")
+        p, db, b, _ = make(HOT)
+        p.http = h
+        p.resolver = p.resolver or None
+        from anchorline import sources
+        before = db.q("SELECT id,status FROM sources ORDER BY id")
+        sources.refresh(db, h, p.resolver)
+        self.assertEqual(db.q("SELECT id,status FROM sources ORDER BY id"), before)
+
+    def test_blob_call_url_and_headers_match_the_official_client(self):
+        from anchorline import blobstore as bs
+        seen = {}
+        class R:
+            status = 200
+            headers = {}
+            def read(self, *a): return b'{"url":"https://s.public.blob.vercel-storage.com/x","etag":"e1","pathname":"x"}'
+            def __enter__(self): return self
+            def __exit__(self, *a): pass
+        import urllib.request as ur
+        real = ur.urlopen
+        def fake(req, **kw): seen["req"] = req; return R()
+        ur.urlopen = fake
+        try:
+            b = bs.Blob(token="vercel_blob_rw_STORE123_secretpart", access="public")
+            b.put("export/a.json", "{}", "application/json", overwrite=True)
+        finally:
+            ur.urlopen = real
+        r = seen["req"]
+        self.assertTrue(r.full_url.startswith("https://vercel.com/api/blob/?pathname=export%2Fa.json"))
+        h = {k.lower(): v for k, v in r.header_items()}
+        self.assertEqual(h["x-allow-overwrite"], "1"); self.assertEqual(h["x-vercel-blob-access"], "public")
+        self.assertEqual(h["x-api-version"], "13"); self.assertEqual(r.get_method(), "PUT")
+        self.assertEqual(b.public_base(), "https://STORE123.public.blob.vercel-storage.com")
+        self.assertNotIn("secretpart", repr(b))

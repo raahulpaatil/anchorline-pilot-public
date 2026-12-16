@@ -1,4 +1,4 @@
-"""State lives in the repository, not on a server.
+"""State is a plain-text SQL dump: a file in the repository for local runs, a blob in Vercel Blob when serverless.
 
 Each run loads data/state.sql (a plain-text SQL dump, so git diffs are readable and small), works in memory,
 and writes it back. The workflow commits it with the workflow's own token. Nothing here is secret: bodies of mail
@@ -35,12 +35,21 @@ def _prune(db):
          "to_addr='' WHERE trusted=0")
 
 
+def from_text(text):
+    return DB(":memory:", script=text or None)
+
+
+def dump(db):
+    """The whole state as a SQL text dump (after pruning what must never be stored)."""
+    _prune(db)
+    with db.lock:
+        return "\n".join(db.conn.iterdump()) + "\n"
+
+
 def save(db, dirpath=None):
     d = dirpath or state_dir()
     os.makedirs(d, exist_ok=True)
-    _prune(db)
-    with db.lock:
-        text = "\n".join(db.conn.iterdump()) + "\n"
+    text = dump(db)
     tmp = os.path.join(d, STATE_SQL + ".tmp")
     with open(tmp, "w", encoding="utf-8") as f:
         f.write(text)

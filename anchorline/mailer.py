@@ -52,7 +52,7 @@ class Mailbox:
         """Log in to SMTP and IMAP without sending or changing anything."""
         with smtplib.SMTP_SSL(self.s["smtp_host"], self.s["smtp_port"], timeout=30) as smtp:
             smtp.login(self.s["address"], self.s["password"])
-        imap = imaplib.IMAP4_SSL(self.s["imap_host"])
+        imap = imaplib.IMAP4_SSL(self.s["imap_host"], timeout=20)
         try:
             imap.login(self.s["address"], self.s["password"])
             imap.select("INBOX", readonly=True)
@@ -69,7 +69,7 @@ class Mailbox:
         m.set_content(body)
         if html:
             m.add_alternative(html, subtype="html")
-        with smtplib.SMTP_SSL(self.s["smtp_host"], self.s["smtp_port"], timeout=30) as smtp:
+        with smtplib.SMTP_SSL(self.s["smtp_host"], self.s["smtp_port"], timeout=15) as smtp:
             smtp.login(self.s["address"], self.s["password"])
             smtp.send_message(m)
         return m["Message-ID"]
@@ -100,7 +100,7 @@ class Mailbox:
         """state: {'INBOX': last_uid, 'SPAM': last_uid}. Returns (messages, new_state). Read-only."""
         state = dict(state or {})
         out = []
-        imap = imaplib.IMAP4_SSL(self.s["imap_host"])
+        imap = imaplib.IMAP4_SSL(self.s["imap_host"], timeout=20)
         try:
             imap.login(self.s["address"], self.s["password"])
             msgs, state["INBOX"] = self._read_folder(imap, "INBOX", state.get("INBOX", 0), "INBOX")

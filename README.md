@@ -6,36 +6,35 @@
 An autonomous system that reads public news and SEC filings, trades US stocks in an Alpaca **paper** account,
 emails a report before every US open, and publishes a public dashboard. Paper trading only. Not investment advice.
 
-## How it runs: GitHub Actions, no server
+## How it runs: one Vercel function, called every 15 minutes
 
-    deploy/tick-workflow.yml  (to live at .github/workflows/tick.yml) every 15 min through the US session + pre-open runs  ->  python -m anchorline tick
-    data/state.sql               all state (SQLite text dump), committed back by the workflow's own GITHUB_TOKEN
-    data/state.json              Karthik's view (trades, reasons, costs, sources, reports)
-    data/state.family.json       one family's share only
-    data/state.anand.json        Mr Anand's summary only
-    web/                         static dashboard, served by Vercel from this repo; no keys, no server, no login
+    external pinger (every 15 min)  ->  GET /api/tick   (header: Authorization: Bearer <TICK_TOKEN>)
+    api/tick.py                     ->  anchorline.serverless.run_tick: lock, load state, ONE bounded pass, save, publish, unlock
+    Vercel Blob                     ->  state/state.sql (all state), export/state*.json (what the dashboard reads), lock/tick.json
+    web/                            ->  static dashboard on the same deployment; /api/data tells it the Blob public URL
 
-`python -m anchorline tick` is the only entry point. A scheduled run, a manual run (Actions tab, "Run workflow") and a
-local run do exactly the same thing. It is idempotent: every job is keyed by day and time slot, so running it twice
-changes nothing the second time. Runs never overlap (`concurrency` group). State is a file in git, so it survives
-for good and the graders can read it.
+A call is built to finish inside Vercel Hobby's 60 seconds: a 48 s budget, every feed fetched in parallel, at most 24
+article pages opened per call (the rest carry over to the next call, never recorded as "no signal"), and no step starts
+unless enough time is left. Exits and fills always run first; scanning and entering yield when time is short.
+It is safe to call twice at once: a lease in Blob lets exactly one call trade, the other returns 409 and does nothing.
+Every job is keyed by day and slot, so repeating a call changes nothing. Orders carry a client id derived from the news
+item, and a trade row is saved before its order leaves, so a call killed mid-way can never orphan a position.
 
-Each dashboard page fetches only its own data file from raw.githubusercontent.com (fresh within minutes), falling back to
-jsDelivr. Set the repo name once in `web/config.js`.
+Local runs still work: `python -m anchorline tick` does the same pass against `data/state.sql` (see Commands).
 
-## Secrets (GitHub Actions secrets only)
+## Environment variables (Vercel project settings only)
 
-`ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`, `MAIL_ADDRESS`, `MAIL_PASSWORD`, `SMTP_HOST`, `SMTP_PORT`, `IMAP_HOST`.
-Nothing secret is in the repo or the dashboard. `.env.example` lists names only; locally a gitignored `.env` is read.
-`ALPACA_BASE_URL` (optional) must be exactly `https://paper-api.alpaca.markets`; anything else stops the program.
-The published state omits mail bodies and any sender that is not the owner address.
+`ALPACA_KEY_ID`, `ALPACA_SECRET_KEY`, `ALPACA_BASE_URL` (must be exactly `https://paper-api.alpaca.markets`),
+`MAIL_ADDRESS`, `MAIL_PASSWORD`, `SMTP_HOST`, `SMTP_PORT`, `IMAP_HOST`, `TICK_TOKEN`, and `BLOB_READ_WRITE_TOKEN`
+(injected by Vercel when a Blob store is connected). Nothing secret is in the repo or the dashboard.
+`.env.example` lists names only. The published state omits mail bodies and any sender that is not the owner address.
 
 ## Commands
 
     python3 -m unittest discover -s tests -t .     # all mocked, no network
     python3 -m anchorline tick                     # one scan-and-trade pass
     python3 -m anchorline check                    # verify paper guard, keys, data feed, mailbox (prints no secrets)
-    python3 -m anchorline export                   # rebuild data/state.json from data/state.sql
+    python3 -m anchorline export                   # rebuild data/state*.json from data/state.sql
     python3 scripts/dryrun.py                      # live public feeds, fake broker: counts candidates per bar
 
 Python 3.10+, standard library only.

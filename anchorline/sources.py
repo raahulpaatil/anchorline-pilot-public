@@ -1,5 +1,6 @@
 """Source selection (which feeds to follow) and trust (how far to believe each)."""
 import hashlib
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 from . import net
@@ -62,6 +63,7 @@ CANDIDATES = [
 # (empty / HTTP 403), MarketWatch and CNBC (no company tickers), MarketBeat and Benzinga (article links
 # return HTTP 403 logged out, so the evidence link would not open).
 MAX_FOLLOWED = 24
+PROBE_WORKERS = 12
 REPROBE_AFTER = timedelta(minutes=60)   # a source dropped for being unreachable/empty is retried hourly
 DROP_TRUST_BELOW = 0.35
 DROP_MIN_TRADES = 4
@@ -95,6 +97,8 @@ SEC_PAGES = 4          # EDGAR returns at most 100 filings per page; 3 pages is 
 
 def fetch_items(http, src):
     status, _, ctype, body = http.get(src["url"])
+    if status == 0 and body == net.BUDGET_MSG:
+        return None, "budget"
     if status != 200:
         return None, f"HTTP {status}" if status else "unreachable"
     items = net.parse_feed(body)
@@ -113,6 +117,7 @@ def refresh(db, http, resolver, now=None):
     now = now or datetime.now(timezone.utc)
     seed(db)
     probed = []
+    todo = []
     for src in db.q("SELECT * FROM sources"):
         if src["status"] == "dropped" and src["status_reason"].startswith(("fetch failed", "empty")):
             try:
@@ -120,7 +125,14 @@ def refresh(db, http, resolver, now=None):
                     continue        # unreachable a moment ago: do not hammer it every scan
             except ValueError:
                 pass
-        items, err = fetch_items(http, src)
+        todo.append(src)
+    # All feeds are fetched at once (network only; the database is touched afterwards, on this thread), so a full
+    # probe of ~26 sources takes about as long as the slowest one, which is what fits a 60-second serverless call.
+    with ThreadPoolExecutor(max_workers=PROBE_WORKERS) as pool:
+        fetched = list(pool.map(lambda sr: fetch_items(http, sr), todo))
+    for src, (items, err) in zip(todo, fetched):
+        if err == "budget":
+            continue                # out of time, not a bad source: leave its status as it was
         if err:
             _set_status(db, src, "dropped", f"fetch failed: {err}")
             continue

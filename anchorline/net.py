@@ -10,12 +10,21 @@ from urllib.parse import urlparse
 from . import config
 
 
+BUDGET_MSG = "time budget used up"       # status 0 with this body means "not tried", never "the page is broken"
+
+
 class Http:
-    def __init__(self):
+    def __init__(self, budget=None):
         self.calls = 0
+        self.budget = budget           # optional budget.Budget: no request starts or waits past the call's deadline
 
     def get(self, url, timeout=20, max_bytes=400_000):
         """Returns (status, final_url, content_type, text). status 0 on network failure."""
+        if self.budget is not None:
+            left = self.budget.left()
+            if left < 1.5:
+                return (0, url, "", BUDGET_MSG)
+            timeout = min(timeout, left - 0.5)
         self.calls += 1
         req = urllib.request.Request(url, headers={
             "User-Agent": config.USER_AGENT, "Accept": "text/html,application/xml,*/*"})
@@ -97,6 +106,8 @@ def verify_link(http, url):
     if any(host == h or host.endswith("." + h) for h in PAYWALL_HOSTS):
         return False, f"paywalled host {host}"
     status, final, ctype, body = http.get(url, max_bytes=120_000)
+    if status == 0 and body == BUDGET_MSG:
+        return False, BUDGET_MSG
     if status != 200:
         return False, f"HTTP {status}"
     fhost = (urlparse(final).hostname or "").lower()

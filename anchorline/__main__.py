@@ -47,7 +47,7 @@ def run(broker, mailbox, http, now, resolver=None):
                   "cannot be read until they are. Scanning and trading continue.")
             print("WARNING: mailbox not configured; report and mail poll skipped, trading continues")
         pilot = Pilot(db, broker, http, mailbox, resolver)
-        pilot.checkpoint = lambda: store.save(db)
+        pilot.checkpoint = lambda urgent=False: store.save(db)
         before = (db.one("SELECT COALESCE(MAX(id),0) m FROM runs") or {"m": 0})["m"]
         scheduler.tick(pilot, now)
         failed = db.q("SELECT job,note FROM runs WHERE id>? AND ok=0", (before,))
@@ -63,7 +63,7 @@ def run(broker, mailbox, http, now, resolver=None):
 def tick(now=None):
     gone = missing_config()
     if gone:
-        _fail("secrets not set (names only): " + ", ".join(gone) + ". Add them under Settings > Secrets and variables > Actions.")
+        _fail("secrets not set (names only): " + ", ".join(gone) + ". Set them as environment variables (Vercel: Project > Settings > Environment Variables; locally: .env).")
         return 2
     return run(AlpacaPaper(), open_mailbox(), Http(), now or datetime.now(timezone.utc))      # AlpacaPaper refuses non-paper hosts
 

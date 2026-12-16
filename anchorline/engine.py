@@ -1,15 +1,20 @@
 """The pilot: scan news, enter on catalysts, exit on rules, learn, reconcile with the broker."""
 import json
 import time as _time
+from concurrent.futures import ThreadPoolExecutor
 import uuid
 from datetime import datetime, time, timedelta, timezone
 
 from . import calendar_us as cal
 from . import config, directives, liquidity, net, sources
+from .budget import OutOfTime
 from .db import now_iso
 from .signals import TickerResolver, assess, assess_body, sec_doc_url, worth_opening
 
 MAX_ITEM_AGE = timedelta(hours=24)
+OPEN_PER_CALL = 24       # per serverless call; the rest carries over to the next call
+OPEN_WORKERS = 8
+ENTRY_MIN_LEFT = 9.0       # seconds a call must still have to verify a link, size and place one order
 OPEN_BUDGET = 90         # article bodies opened per scan (keeps runs short and polite to SEC)
 
 
@@ -39,13 +44,19 @@ def cash_guard(equity, settled_cash, pending_buys, notional, cond):
 
 
 class Pilot:
-    def __init__(self, db, broker, http, mailbox, resolver=None):
+    def __init__(self, db, broker, http, mailbox, resolver=None, budget=None):
         self.db, self.broker, self.http, self.mail = db, broker, http, mailbox
         self.resolver = resolver
-        self.checkpoint = None       # optional callable: persist state after every job (set by `tick`)
+        self.budget = budget         # optional budget.Budget (serverless call); None = unbounded (tests, local runs)
+        self.checkpoint = None       # optional callable: persist state (set by `tick`). Called with urgent=True just
+                                     # before an order leaves, so a killed call can never orphan a position.
         sources.seed(db)
 
     # ---------- helpers ----------
+    def left(self):
+        """Seconds left in this call (infinite when unbounded)."""
+        return float("inf") if self.budget is None else self.budget.left()
+
     def conditions(self):
         return directives.effective_conditions(self.db)
 
@@ -70,7 +81,7 @@ class Pilot:
                   (name, day.isoformat(), started.isoformat(timespec="seconds"), now_iso(),
                    round(dur, 3), calls, 0, cost, ok, note))
         if self.checkpoint:
-            self.checkpoint()
+            self.checkpoint(urgent=False)
         return ok
 
     # ---------- mail in ----------
@@ -123,8 +134,28 @@ class Pilot:
     def scan(self, now):
         if self.resolver is None:
             self.resolver = TickerResolver(self.http)
+            if not self.resolver.by_cik:
+                raise RuntimeError("SEC ticker list unavailable (or out of time): scan skipped, nothing recorded")
         followed = sources.refresh(self.db, self.http, self.resolver, now.astimezone(timezone.utc))
-        new, budget = 0, OPEN_BUDGET
+        new = 0
+        # Which pages need opening is decided first, then they are fetched side by side; what exceeds the per-call
+        # cap is simply not looked at yet (never recorded as "no signal") and is picked up by the next call.
+        cap = OPEN_BUDGET if self.budget is None else min(OPEN_BUDGET, OPEN_PER_CALL)
+        wanted = []
+        for sid, (src, items) in followed.items():
+            trust = sources.trust_of(self.db.one("SELECT * FROM sources WHERE id=?", (sid,)))
+            for it in sorted(items, key=lambda i: i["published"] or now, reverse=True):
+                pub = it["published"]
+                if not pub or pub > now or now - pub > MAX_ITEM_AGE:
+                    continue
+                if self.db.one("SELECT 1 x FROM news WHERE id=?", (sources.item_id(it["url"]),)):
+                    continue
+                a = assess(src["kind"], it, self.resolver, trust)
+                weak = (not a) or (src["kind"] == "sec" and abs(a["score"]) < 0.4)
+                if weak and worth_opening(src["kind"], it) and len(wanted) < cap:
+                    wanted.append((src["kind"], it))
+        with ThreadPoolExecutor(max_workers=OPEN_WORKERS) as pool:
+            bodies = {it["url"]: b for (_, it), b in zip(wanted, pool.map(lambda w: self._open(*w), wanted))}
         for sid, (src, items) in followed.items():
             trust = sources.trust_of(self.db.one("SELECT * FROM sources WHERE id=?", (sid,)))
             for it in sorted(items, key=lambda i: i["published"] or now, reverse=True):
@@ -137,10 +168,11 @@ class Pilot:
                 a = assess(src["kind"], it, self.resolver, trust)
                 weak = (not a) or (src["kind"] == "sec" and abs(a["score"]) < 0.4)
                 if weak and worth_opening(src["kind"], it):
-                    if budget <= 0:
-                        continue            # not looked at yet: leave it for the next scan, never record it as "no signal"
-                    body = self._open(src["kind"], it)
-                    budget -= 1
+                    if it["url"] not in bodies:
+                        continue            # beyond this call's cap: leave it for the next call
+                    body = bodies[it["url"]]
+                    if body is None:
+                        continue            # out of time before the page was tried: not a failure, try next call
                     if not body:
                         k = f"open_fail:{nid}"
                         tries = self.db.kv_get(k, 0) + 1
@@ -164,6 +196,8 @@ class Pilot:
     def _open(self, kind, item):
         """Fetch the article (or, for SEC, the filing's main exhibit) to read ticker and tone."""
         status, final, _, html = self.http.get(item["url"], max_bytes=150_000)
+        if status == 0 and html == net.BUDGET_MSG:
+            return None                    # not tried (out of time): the caller must not count it as a failed page
         if status != 200:
             return ""
         if kind == "sec":
@@ -171,6 +205,8 @@ class Pilot:
             if not doc:
                 return ""
             status, _, _, html = self.http.get(doc, max_bytes=150_000)
+            if status == 0 and html == net.BUDGET_MSG:
+                return None
             return html if status == 200 else ""
         return html
 
@@ -178,6 +214,8 @@ class Pilot:
         if n["link_ok"] is not None:
             return bool(n["link_ok"])
         ok, note = net.verify_link(self.http, n["url"])
+        if note == net.BUDGET_MSG:
+            raise OutOfTime()               # not tried: never record it as a broken link
         self.db.x("UPDATE news SET link_ok=?,link_note=?,link_checked_at=? WHERE id=?",
                   (int(ok), note, now_iso(), n["id"]))
         return ok
@@ -213,10 +251,16 @@ class Pilot:
         for n in self.candidates(now, cond):
             if made_today + len(entered) >= cond["max_new_entries_per_day"]:
                 break
+            if self.left() < ENTRY_MIN_LEFT:
+                break                       # not enough time to verify, size and place safely: next call continues
             sym = n["symbol"]
             if sym in held or sym in cond["blocked_symbols"]:
                 continue
-            if not self._check_link(n):
+            try:
+                link_ok = self._check_link(n)
+            except OutOfTime:
+                break
+            if not link_ok:
                 row = self.db.one("SELECT link_note FROM news WHERE id=?", (n["id"],))
                 self.db.x("UPDATE news SET acted=-1,exclusion=? WHERE id=?",      # unusable evidence: never trade on it
                           (f"excluded [rule: link_opens_logged_out]: {row['link_note']}", n["id"]))
@@ -264,7 +308,7 @@ class Pilot:
                       (sym, n["source_id"], n["id"], reason, n["url"], n["title"], n["published_at"],
                        "cid:" + cid, now_iso(), day.isoformat(), notional, n["score"], cond["min_signal_score"], lnote))
             if self.checkpoint:
-                self.checkpoint()
+                self.checkpoint(urgent=True)
             oid = self.broker.buy_notional(sym, notional, cid)
             self.db.x("UPDATE trades SET entry_order_id=? WHERE news_id=? AND entry_order_id=?",
                       (oid, n["id"], "cid:" + cid))
