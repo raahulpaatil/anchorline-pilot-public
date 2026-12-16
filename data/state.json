@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-16T08:42:14.121403+00:00",
+ "generated_at": "2026-12-16T09:03:10.538118+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -15,10 +15,41 @@
    "target_position_pct": 7.0,
    "trading_enabled": true
   },
-  "costs": [],
+  "costs": [
+   {
+    "api_calls": 0,
+    "compute_usd": 0.0002544310651999998,
+    "day": "2026-12-16",
+    "hosting_usd": 0.0,
+    "runs": 1,
+    "seconds": 1.9,
+    "total_usd": 0.0002544310651999998
+   }
+  ],
   "curve": [],
   "directives": [],
-  "emails": [],
+  "emails": [
+   {
+    "at": "2026-12-16T09:03:12.624709+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<Dlqcl_Ur2yH-xAd4BClYZQ@notifications.google.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
+   {
+    "at": "2026-12-16T09:03:12.624579+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<63c0b77b1b8c1f460047cdbf184840936417bfdc-20079894-111880109@google.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   }
+  ],
   "excluded": [],
   "liquidity_rule": "listed on NYSE/NASDAQ/AMEX/ARCA; price >= $5; 20-day average dollar volume >= $10,000,000; order <= 0.5% of that volume",
   "reports": [],

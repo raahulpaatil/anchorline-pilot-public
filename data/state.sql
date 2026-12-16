@@ -4,10 +4,13 @@ CREATE TABLE directives(
 CREATE TABLE emails(
   message_id TEXT PRIMARY KEY, direction TEXT, from_addr TEXT, to_addr TEXT, subject TEXT,
   body TEXT, at TEXT, trusted INTEGER, handled TEXT, folder TEXT);
+INSERT INTO "emails" VALUES('<63c0b77b1b8c1f460047cdbf184840936417bfdc-20079894-111880109@google.com>','in','[other sender]','','[not stored]','[not stored]','2026-12-16T09:03:12.624579+00:00',0,'ignored: sender is not the authorised address squad_1@pg27.mesaschool.co','INBOX');
+INSERT INTO "emails" VALUES('<Dlqcl_Ur2yH-xAd4BClYZQ@notifications.google.com>','in','[other sender]','','[not stored]','[not stored]','2026-12-16T09:03:12.624709+00:00',0,'ignored: sender is not the authorised address squad_1@pg27.mesaschool.co','INBOX');
 CREATE TABLE equity(
   at TEXT, day TEXT, equity REAL, cash REAL, positions_value REAL);
 CREATE TABLE jobs_done(day TEXT, job TEXT, PRIMARY KEY(day, job));
 CREATE TABLE kv(k TEXT PRIMARY KEY, v TEXT);
+INSERT INTO "kv" VALUES('imap_state','{"INBOX": 2, "SPAM": 0}');
 CREATE TABLE news(
   id TEXT PRIMARY KEY, source_id TEXT, title TEXT, url TEXT, published_at TEXT,
   symbol TEXT, score REAL, direction TEXT, rationale TEXT, fetched_at TEXT,
@@ -19,6 +22,7 @@ CREATE TABLE reports(
 CREATE TABLE runs(
   id INTEGER PRIMARY KEY, job TEXT, day TEXT, started_at TEXT, ended_at TEXT,
   duration_s REAL, api_calls INTEGER, llm_tokens INTEGER, cost_usd REAL, ok INTEGER, note TEXT);
+INSERT INTO "runs" VALUES(1,'mail','2026-12-16','2026-12-16T09:03:10+00:00','2026-12-16T09:03:12.624866+00:00',1.908,0,0,2.54431065199999808e-04,1,'2 new mail, 0 directive(s)');
 CREATE TABLE source_log(
   id INTEGER PRIMARY KEY, at TEXT, source_id TEXT, event TEXT, detail TEXT, trust REAL);
 CREATE TABLE sources(
