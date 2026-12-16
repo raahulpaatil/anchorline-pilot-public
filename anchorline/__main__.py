@@ -63,7 +63,7 @@ def run(broker, mailbox, http, now, resolver=None):
 def tick(now=None):
     gone = missing_config()
     if gone:
-        _fail("secrets not set (names only): " + ", ".join(gone) + ". Set them as environment variables (Vercel: Project > Settings > Environment Variables; locally: .env).")
+        _fail("secrets not set (names only): " + ", ".join(gone) + ". Add them under Settings > Secrets and variables > Actions (locally: .env).")
         return 2
     return run(AlpacaPaper(), open_mailbox(), Http(), now or datetime.now(timezone.utc))      # AlpacaPaper refuses non-paper hosts
 

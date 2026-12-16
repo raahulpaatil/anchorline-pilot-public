@@ -153,14 +153,29 @@ function settle() {
   if (cur && pill) { pill.style.left = cur.offsetLeft + "px"; pill.style.width = cur.offsetWidth + "px"; }
   wireCharts(); wireRows();
 }
-// Each view reads only its own file from the Blob store's public URL (the tick function publishes them there).
-// /api/data says where; no keys, no login. A copy a minute old at most (Blob CDN max-age is 60 s).
+// Each view reads only its own file (state.json = Karthik, state.family.json, state.anand.json) in the public repo, committed by the scheduled workflow.
+// No keys, no server. raw.githubusercontent.com is fresh within minutes; jsDelivr is the fallback (it caches longer).
+const CFG = window.ANCHORLINE || {};
+const FILE = {karthik: "state.json", family: "state.family.json", anand: "state.anand.json"}[view] || "state.json";
+function dataUrls() {
+  const t = Date.now();
+  const u = [];
+  if (CFG.repo) {
+    u.push(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || "main"}/data/${FILE}?t=${t}`);
+    u.push(`https://cdn.jsdelivr.net/gh/${CFG.repo}@${CFG.branch || "main"}/data/${FILE}?t=${t}`);
+  }
+  return u;
+}
 async function getState() {
-  const meta = await (await fetch("/api/data", {cache: "no-store"})).json();
-  if (!meta.base) throw new Error("no data store connected yet");
-  const r = await fetch(`${meta.base}/${meta.files[view] || meta.files.karthik}?t=${Date.now()}`, {cache: "no-store"});
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+  // Ask every source at once and keep the newest copy: either CDN can briefly serve a stale file.
+  const got = await Promise.allSettled(dataUrls().map(async u => {
+    const r = await fetch(u, {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }));
+  const ok = got.filter(g => g.status === "fulfilled").map(g => g.value);
+  if (!ok.length) throw new Error("state.json unreachable");
+  return ok.reduce((a, b) => (String(b.generated_at) > String(a.generated_at) ? b : a));
 }
 async function load(first) {
   try {
@@ -170,6 +185,6 @@ async function load(first) {
     document.title = `${NAMES[view] || "Dashboard"} · Anchorline Capital`;
     $("#app").innerHTML = chrome((VIEWS[view] || karthik)(d), d.demo, d.generated_at);
     settle();
-  } catch (e) { $("#app").innerHTML = chrome(`<div class="card empty">No data published yet. The first scheduled tick creates it. Retrying.</div>`, false); }
+  } catch (e) { $("#app").innerHTML = chrome(`<div class="card empty">Could not load data/state.json yet. Retrying.</div>`, false); }
 }
 load(true); setInterval(() => load(false), 120000);

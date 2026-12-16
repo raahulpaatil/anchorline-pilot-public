@@ -124,8 +124,9 @@ def alpaca_keys():
 
 def mail_settings():
     return {
-        "address": os.environ.get("MAIL_ADDRESS"),       # the system's own mailbox
-        "password": os.environ.get("MAIL_PASSWORD"),
+        "address": (os.environ.get("MAIL_ADDRESS") or "").strip() or None,   # the system's own mailbox
+        # Gmail shows an app password as four groups of four; people paste it as shown. All whitespace goes, here only.
+        "password": "".join((os.environ.get("MAIL_PASSWORD") or "").split()) or None,
         "smtp_host": os.environ.get("SMTP_HOST") or "smtp.gmail.com",
         "smtp_port": int(os.environ.get("SMTP_PORT") or "465"),
         "imap_host": os.environ.get("IMAP_HOST") or "imap.gmail.com",

@@ -83,6 +83,9 @@ class Persistence(unittest.TestCase):
             raw = open(os.path.join(d, "state.json")).read() + open(os.path.join(d, "state.sql")).read()
             self.assertNotIn("private words", raw)
             self.assertNotIn("someone.else@example.org", raw)
+            gens = {json.loads(open(os.path.join(d, f)).read())["generated_at"]
+                    for f in ("state.json", "state.family.json", "state.anand.json")}
+            self.assertEqual(len(gens), 1)                       # all three written from one build, one timestamp
             for k, f in (("karthik", "state.json"), ("family", "state.family.json"), ("anand", "state.anand.json")):
                 doc = json.loads(open(os.path.join(d, f)).read())
                 self.assertIn(k, doc)
@@ -341,3 +344,34 @@ class Serverless(unittest.TestCase):
         self.assertEqual(h["x-api-version"], "13"); self.assertEqual(r.get_method(), "PUT")
         self.assertEqual(b.public_base(), "https://STORE123.public.blob.vercel-storage.com")
         self.assertNotIn("secretpart", repr(b))
+
+
+class Review(unittest.TestCase):
+    def test_mail_password_whitespace_is_stripped_in_one_place(self):
+        saved = {k: os.environ.get(k) for k in ("MAIL_PASSWORD", "MAIL_ADDRESS")}
+        try:
+            os.environ["MAIL_PASSWORD"] = " abcd efgh\tijkl mnop \n"
+            os.environ["MAIL_ADDRESS"] = " squad_1@pg27.mesaschool.co "
+            s = config.mail_settings()
+            self.assertEqual(s["password"], "abcdefghijklmnop")
+            self.assertEqual(s["address"], "squad_1@pg27.mesaschool.co")
+            os.environ["MAIL_PASSWORD"] = "   "
+            self.assertIsNone(config.mail_settings()["password"])        # blank counts as not set: no mailbox
+        finally:
+            for k, v in saved.items():
+                os.environ.pop(k, None) if v is None else os.environ.__setitem__(k, v)
+
+    def test_daily_bars_request_carries_a_start_date_and_failures_are_named(self):
+        from anchorline.broker import AlpacaPaper, BrokerError
+        from anchorline import liquidity
+        b = AlpacaPaper(key_id="k", secret="s")
+        urls = []
+        def fake(method, url, body=None):
+            urls.append(url); raise BrokerError("GET bars -> 403: forbidden")
+        b._req = fake
+        liq = b.liquidity("AAPL")
+        self.assertTrue(all("&start=20" in u for u in urls) and len(urls) == 2)     # sip then iex, both dated
+        self.assertIsNone(liq["avg_dollar_volume"])
+        ok, note = liquidity.check({"exchange": "NASDAQ"}, 100.0, liq, 5000)
+        self.assertFalse(ok)
+        self.assertIn("data call failed", note)

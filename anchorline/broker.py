@@ -77,17 +77,19 @@ class AlpacaPaper:
         n = config.LIQUIDITY["lookback_days"]
         # Alpaca returns bars: null when no start is given, which would fail every name on the volume rule.
         start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=45)).strftime("%Y-%m-%d")
+        err = None
         for feed in ("sip", "iex"):
             try:
                 d = self._req("GET", f"https://{config.DATA_HOST}/v2/stocks/{symbol}/bars?timeframe=1Day"
                                      f"&limit={n}&adjustment=raw&feed={feed}&sort=desc&start={start}")
-            except BrokerError:
+            except BrokerError as e:
+                err = f"{feed}: {e}"[:160]          # kept, so a data outage is not mistaken for a thin stock
                 continue
             bars = d.get("bars") or []
             if len(bars) >= 5:
                 adv = sum(b["v"] * b["c"] for b in bars) / len(bars)
                 return {"avg_dollar_volume": adv, "days": len(bars), "feed": feed}
-        return {"avg_dollar_volume": None, "days": 0, "feed": None}
+        return {"avg_dollar_volume": None, "days": 0, "feed": None, "error": err}
 
     def clock(self):
         c = self._req("GET", f"{self.base}/v2/clock")

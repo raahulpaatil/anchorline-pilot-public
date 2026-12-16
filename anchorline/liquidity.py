@@ -13,7 +13,9 @@ def check(asset, price, liq, notional):
         return False, f"excluded [rule: min_price]: price ${price:.2f} is below the ${L['min_price']:.0f} minimum"
     adv = liq.get("avg_dollar_volume")
     if adv is None:
-        return False, "excluded [rule: volume_history]: no daily volume history available, so liquidity cannot be shown"
+        why = f" (data call failed: {liq['error']})" if liq.get("error") else ""
+        return False, ("excluded [rule: volume_history]: no daily volume history available, so liquidity cannot be "
+                       "shown" + why)
     floor = L["min_avg_dollar_volume"] if liq.get("feed") == "sip" else L["min_avg_dollar_volume_iex"]
     if adv < floor:
         return False, (f"excluded [rule: min_avg_dollar_volume]: {liq['days']}-day average dollar volume "
