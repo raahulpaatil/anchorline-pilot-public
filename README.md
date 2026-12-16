@@ -42,9 +42,7 @@ The published state omits mail bodies and any sender that is not the owner addre
 3. No mailbox: the report and the mail poll are skipped with a warning; scanning and trading continue.
 
 **Refresh-token lifetime.** The Google consent screen is in *Testing* mode, so the refresh token expires after 7 days.
-The pilot window ends 18 December, so that is acceptable, but if the token is made earlier than 11 December plus the
-window it can die mid-week: a dead token shows up as a failed `mail` job whose note says `invalid_grant` and
-that the token is expired or revoked. The fix is a new refresh token in the `GOOGLE_REFRESH_TOKEN` secret.
+A token made on day D stops working on day D+7, so one made on 11 December or later outlasts the pilot window (it ends 18 December), which is acceptable. A dead token shows up as a failed `mail` job whose note says `invalid_grant` and that the token is expired or revoked. The fix is a new refresh token in the `GOOGLE_REFRESH_TOKEN` secret.
 
 **Authentication of Karthik's mail.** Only the exact address squad_1@pg27.mesaschool.co is obeyed. The Gmail API payload
 carries the same `Authentication-Results` and `Received-SPF` headers as IMAP; an explicit `fail` is rejected, a `pass` is
