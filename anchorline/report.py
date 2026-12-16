@@ -44,6 +44,26 @@ def _context(pilot, now):
             "prev_day": prev_day, "cost": pilot.daily_cost(prev_day), "pilot": pilot, "now": now}
 
 
+def headline(c):
+    """One sentence that answers 'what do I need to know?' before anything else is read."""
+    n_in, n_out, plan, cond = len(c["new_entries"]), len(c["new_exits"]), c["plan"], c["cond"]
+    bits = []
+    if n_in:
+        bits.append(f"bought {n_in}")
+    if n_out:
+        bits.append(f"closed {n_out}")
+    done = " and ".join(bits) if bits else "no trades since the last report"
+    if not cond["trading_enabled"]:
+        ahead = "New trades are paused by your instruction."
+    elif plan:
+        ahead = f"{len(plan)} candidate{'s' if len(plan) != 1 else ''} cleared the {cond['min_signal_score']:.2f} bar for today's open."
+    else:
+        ahead = "Nothing clears the bar yet; the system keeps scanning and buys only on a verified catalyst."
+    open_n = len(c["opens"])
+    held = f" {open_n} position{'s' if open_n != 1 else ''} still open." if open_n else ""
+    return f"{done[0].upper() + done[1:]}.{held} {ahead}"
+
+
 def build(pilot, now):
     c = _context(pilot, now)
     db, day, cond, new_entries, new_exits, opens = c["db"], c["day"], c["cond"], c["new_entries"], c["new_exits"], c["opens"]
@@ -55,6 +75,7 @@ def build(pilot, now):
         L.append("NOTE: this report is going out after the 09:30 ET open (the system started late).\n")
     L.append(f"Anchorline pilot report for the US session of {day:%A %d %B %Y} "
              f"(opens {cal.market_open_dt(day).astimezone(cal.IST):%H:%M} IST).")
+    L.append(headline(c) + "\n")
     L.append(f"Paper portfolio: equity ${acct['equity']:,.2f} ({pnl_total:+,.2f} vs $100,000), cash ${acct['cash']:,.2f}.")
     L.append(f"Completed round trips so far: {done_n} of {config.TARGET_COMPLETED_TRADES} target "
              f"(a completed trade = entry and exit both filled at the broker).\n")
@@ -106,8 +127,8 @@ def build(pilot, now):
              f"({cost['runs']} runs, {cost['api_calls']} API calls, {cost['seconds']}s compute).")
     L.append("\nPaper trading only. Nothing here is investment advice.")
     subject = (f"Anchorline report {day:%d %b}: " +
-               ("nothing done" if quiet else f"{len(new_entries)} bought, {len(new_exits)} closed") +
-               f" | {done_n}/{config.TARGET_COMPLETED_TRADES} round trips")
+               ("quiet day, nothing traded" if quiet else f"{len(new_entries)} bought, {len(new_exits)} closed") +
+               f" | {done_n}/{config.TARGET_COMPLETED_TRADES} trades done | equity ${acct['equity']:,.0f}")
     return subject, "\n".join(L), quiet
 
 
@@ -141,8 +162,8 @@ def _pnl(v, pct=None):
 
 def _section(title, inner, note=""):
     n = f'<div style="font-size:12px;color:{MUTED};margin:2px 0 8px">{note}</div>' if note else ""
-    return (f'<tr><td style="padding:22px 28px 0"><div style="font-size:11px;letter-spacing:.09em;text-transform:uppercase;'
-            f'color:{MUTED};font-weight:700;border-bottom:1px solid {LINE};padding-bottom:6px">{_e(title)}</div>{n}'
+    return (f'<tr><td style="padding:22px 28px 0"><div style="font-size:15px;'
+            f'color:{INK};font-weight:700;border-bottom:1px solid {LINE};padding-bottom:6px">{_e(title)}</div>{n}'
             f'<div style="padding-top:10px">{inner}</div></td></tr>')
 
 
@@ -158,7 +179,7 @@ def _table(head, rows, widths=None):
 
 def _kpi(label, value, sub=""):
     return (f'<td width="50%" valign="top" style="padding:0 6px 8px 0"><div style="background:{PAGE};border-radius:8px;padding:12px 12px">'
-            f'<div style="font-size:11px;color:{MUTED};text-transform:uppercase;letter-spacing:.06em">{_e(label)}</div>'
+            f'<div style="font-size:12px;color:{MUTED}">{_e(label)}</div>'
             f'<div style="font-size:20px;font-weight:700;color:{NAVY};margin-top:2px">{value}</div>'
             f'<div style="font-size:12px;color:{MUTED};margin-top:2px">{sub}</div></div></td>')
 
@@ -189,13 +210,15 @@ def build_html(pilot, now):
     else:
         bar = (f'<td height="6" width="{pct}%" style="background:{NAVY};border-radius:3px"></td>'
                f'<td height="6" width="{100 - pct}%" style="background:{LINE};border-radius:3px"></td>')
+    rows.append(f'<tr><td style="padding:20px 28px 0"><div style="font-size:17px;line-height:1.45;font-weight:600;color:{INK}">'
+                f'{_e(headline(c))}</div></td></tr>')
     k1 = _kpi("Equity", f"${_money(acct['equity'])}", _pnl(c["pnl_total"]) + " vs $100,000")
     k2 = _kpi("Cash", f"${_money(acct['cash'])}", "settled, never margin")
     k3 = _kpi("Round trips", f"{done_n} / {target}",
               f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>{bar}</tr></table>')
     k4 = _kpi("Catalyst bar", f"{cond['min_signal_score']:.2f}", "minimum score to trade")
     # two by two, so a phone never squeezes four cards into one row
-    rows.append(f'<tr><td style="padding:20px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
+    rows.append(f'<tr><td style="padding:16px 28px 0"><table role="presentation" width="100%" cellpadding="0" cellspacing="0">'
                 f'<tr>{k1}{k2}</tr><tr>{k3}{k4}</tr></table></td></tr>')
 
     # activity
@@ -277,7 +300,7 @@ def build_html(pilot, now):
                 f'({cost["runs"]} runs, {cost["api_calls"]} API calls, {cost["seconds"]}s compute).</div></td></tr>')
 
     header = (f'<tr><td style="background:{NAVY};padding:22px 28px;border-radius:10px 10px 0 0">'
-              f'<div style="font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;font-weight:700">'
+              f'<div style="font-size:13px;color:#93c5fd;font-weight:700">'
               f'Anchorline Capital &middot; Pilot report</div>'
               f'<div style="font-size:22px;font-weight:700;color:#ffffff;margin-top:4px">{day:%A %d %B %Y}</div>'
               f'<div style="font-size:13px;color:#cbd5e1;margin-top:4px">US session opens {opens_at:%H:%M} IST (09:30 ET). '
@@ -285,8 +308,7 @@ def build_html(pilot, now):
     footer = (f'<tr><td style="padding:22px 28px 26px"><div style="font-size:12px;color:{MUTED};line-height:1.5">'
               f'Live dashboard: {_link(DASHBOARD_URL, DASHBOARD_URL)}<br>'
               f'Paper trading only. Nothing here is investment advice.</div></td></tr>')
-    pre = (f"{done_n}/{target} round trips, equity ${acct['equity']:,.0f}, "
-           f"{'quiet' if c['quiet'] else str(len(c['new_entries'])) + ' bought, ' + str(len(c['new_exits'])) + ' closed'}")
+    pre = f"{headline(c)} {done_n} of {target} trades done."
     return (f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="color-scheme" content="light"><title>Anchorline pilot report</title></head>'
             f'<body style="margin:0;padding:0;background:{PAGE};font-family:{FONT};color:{INK}">'

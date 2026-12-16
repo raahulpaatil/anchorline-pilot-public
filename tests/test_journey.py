@@ -60,3 +60,26 @@ class ChangeEmailJourney(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class EveningEmailJourney(unittest.TestCase):
+    def test_headline_subject_and_preheader(self):
+        p, db, b, _ = make(HOT)
+        now = datetime(2026, 12, 17, 13, 50, tzinfo=timezone.utc)
+        subject, body, quiet = report.build(p, now)
+        page = report.build_html(p, now)
+        self.assertTrue(subject.startswith("Anchorline report"))
+        self.assertIn("equity $", subject)
+        self.assertIn("trades done", subject)
+        self.assertIn(report.headline(report._context(p, now)), body)
+        self.assertIn(report.headline(report._context(p, now)).split(".")[0], page)
+        self.assertNotIn("text-transform:uppercase", page)
+
+    def test_quiet_headline_says_what_happens_next(self):
+        p, db, b, _ = make([])
+        now = datetime(2026, 12, 17, 13, 50, tzinfo=timezone.utc)
+        subject, body, quiet = report.build(p, now)
+        self.assertTrue(quiet)
+        self.assertIn("quiet day", subject)
+        self.assertIn("No trades since the last report", body)
+        self.assertIn("keeps scanning", body)
