@@ -138,6 +138,14 @@ def report_to():
     return v if re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+", v) else CONTACT
 
 
+def report_cc():
+    """Optional second recipient for the evening report. It rides as a Cc on the same message, so the report reads as
+    one report; empty means no Cc. REPORT_CC (an environment variable, never stored in the repo) is validated the same
+    way as REPORT_TO, and a bad value is dropped rather than guessed at."""
+    v = (os.environ.get("REPORT_CC") or "").strip()
+    return v if re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+", v) else None
+
+
 def mail_settings():
     return {
         "address": (os.environ.get("MAIL_ADDRESS") or "").strip() or None,   # the system's own mailbox
@@ -147,4 +155,5 @@ def mail_settings():
         "smtp_port": int(os.environ.get("SMTP_PORT") or "465"),
         "imap_host": os.environ.get("IMAP_HOST") or "imap.gmail.com",
         "report_to": report_to(),
+        "report_cc": report_cc(),
     }
