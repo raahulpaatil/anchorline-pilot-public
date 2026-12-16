@@ -2,10 +2,35 @@
   "outputDirectory": "web",
   "cleanUrls": true,
   "functions": {
-    "api/tick.py": { "maxDuration": 60 },
-    "api/data.py": { "maxDuration": 10 }
+    "api/tick.py": {
+      "maxDuration": 60
+    },
+    "api/data.py": {
+      "maxDuration": 10
+    },
+    "api/trigger.py": {
+      "maxDuration": 20
+    }
   },
   "headers": [
-    { "source": "/(.*)", "headers": [ { "key": "X-Content-Type-Options", "value": "nosniff" } ] }
-  ]
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    }
+  ],
+  "schedules": {
+    "tick-preopen": {
+      "schedule": "0,30 13 * * 1-5",
+      "function": "api/trigger"
+    },
+    "tick-session": {
+      "schedule": "*/15 14-21 * * 1-5",
+      "function": "api/trigger"
+    }
+  }
 }
