@@ -26,11 +26,11 @@
   "schedules": {
     "tick-preopen": {
       "schedule": "0,30 13 * * 1-5",
-      "function": "api/trigger"
+      "path": "/api/trigger"
     },
     "tick-session": {
       "schedule": "*/15 14-21 * * 1-5",
-      "function": "api/trigger"
+      "path": "/api/trigger"
     }
   }
 }
