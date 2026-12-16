@@ -163,7 +163,6 @@ function dataUrls() {
     u.push(`https://raw.githubusercontent.com/${CFG.repo}/${CFG.branch || "main"}/data/state.json?t=${t}`);
     u.push(`https://cdn.jsdelivr.net/gh/${CFG.repo}@${CFG.branch || "main"}/data/state.json?t=${t}`);
   }
-  u.push(`data/state.json?t=${t}`);          // same-origin copy if the host serves it
   return u;
 }
 async function getState() {
