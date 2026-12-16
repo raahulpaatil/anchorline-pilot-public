@@ -355,10 +355,10 @@ def send(pilot, now):
     except Exception as e:                      # a problem with the second recipient must not cost the primary delivery
         if not cc:
             raise
-        print(f"report: cc {cc} failed ({e}); sending to {to} alone")
+        print(f"report: cc failed ({type(e).__name__}); sending to {to} alone")
         pilot.mail.send(to, subject, body, html=page)
         cc = None
-    print(f"report: to {to} cc {cc or 'none'}")   # the log names both recipients
+    print(f"report: to {to}, cc {'set' if cc else 'none'}")   # public Actions logs: never print the Cc address
     pilot.db.x("INSERT OR REPLACE INTO reports(day,sent_at,subject,body,quiet) VALUES(?,?,?,?,?)",
                (day.isoformat(), now_iso(), subject, body, int(quiet)))
     pilot.db.kv_set("last_report_at", now_iso())
