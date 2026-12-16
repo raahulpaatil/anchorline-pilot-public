@@ -29,16 +29,12 @@ def _fail(msg):
     print("FAILED: " + msg)
 
 
-def tick(now=None):
-    gone = missing_config()
-    if gone:
-        _fail("secrets not set (names only): " + ", ".join(gone) + ". Add them under Settings > Secrets and variables > Actions.")
-        return 2
-    now = now or datetime.now(timezone.utc)
+def run(broker, mailbox, http, now, resolver=None):
+    """Load state, preflight the broker, run one scheduler pass, ALWAYS save state and rebuild state.json.
+    Used by `tick` with the real clients and by the tests with fakes, so the two cannot drift apart."""
     db = store.load()
     failed = []
     try:
-        broker = AlpacaPaper()                                   # refuses anything but the paper host
         try:
             acct = broker.account()                              # preflight: proves the key pair works before any job
         except BrokerError as e:
@@ -46,23 +42,30 @@ def tick(now=None):
                   "are a paper pair (not live) and have no stray spaces.")
             return 3
         print(f"alpaca paper ok: status={acct['status']} equity={acct['equity']:.2f} settled_cash={acct['settled_cash']:.2f}")
-        mailbox = open_mailbox()
         if not mailbox.enabled:
             print("::warning::MAIL_ADDRESS / MAIL_PASSWORD not set: no evening report will be sent and Karthik's emails "
                   "cannot be read until they are. Scanning and trading continue.")
             print("WARNING: mailbox not configured; report and mail poll skipped, trading continues")
-        pilot = Pilot(db, broker, Http(), mailbox)
+        pilot = Pilot(db, broker, http, mailbox, resolver)
         pilot.checkpoint = lambda: store.save(db)
         before = (db.one("SELECT COALESCE(MAX(id),0) m FROM runs") or {"m": 0})["m"]
         scheduler.tick(pilot, now)
         failed = db.q("SELECT job,note FROM runs WHERE id>? AND ok=0", (before,))
     finally:
-        store.save(db)
+        store.save(db)                                           # state.sql and state.json are written with or without mail
         export.write(db, store.state_dir(), now)
     for r in failed:
         _fail(f"job '{r['job']}' failed: {r['note']}")
     print("tick done", now.isoformat(timespec="seconds"), "jobs failed:", len(failed))
     return 1 if failed else 0
+
+
+def tick(now=None):
+    gone = missing_config()
+    if gone:
+        _fail("secrets not set (names only): " + ", ".join(gone) + ". Add them under Settings > Secrets and variables > Actions.")
+        return 2
+    return run(AlpacaPaper(), open_mailbox(), Http(), now or datetime.now(timezone.utc))      # AlpacaPaper refuses non-paper hosts
 
 
 def main(argv):

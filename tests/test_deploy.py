@@ -136,5 +136,22 @@ class NoMail(unittest.TestCase):
         self.assertEqual(db.one("SELECT COUNT(*) c FROM trades")["c"], 1)
 
 
+class StateWithoutMail(unittest.TestCase):
+    def test_tick_without_mailbox_still_writes_state_json_with_the_trade(self):
+        from anchorline.mailer import NoMailbox
+        p, db, b, http = make(HOT)
+        with tempfile.TemporaryDirectory() as d:
+            os.environ["ANCHORLINE_STATE_DIR"] = d
+            try:
+                code = cli.run(b, NoMailbox(), http, NOW, p.resolver)
+            finally:
+                os.environ.pop("ANCHORLINE_STATE_DIR", None)
+            self.assertEqual(code, 0)
+            state = json.load(open(os.path.join(d, "state.json")))
+            self.assertEqual([t["symbol"] for t in state["karthik"]["trades"]], ["AAA"])
+            self.assertTrue(os.path.getsize(os.path.join(d, "state.sql")) > 0)
+            self.assertEqual(state["karthik"]["reports"], [])        # no report, and nothing broke
+
+
 if __name__ == "__main__":
     unittest.main()
