@@ -3,6 +3,7 @@
 The paper-only guard runs in the constructor, so no code path can talk to a
 non-paper trading endpoint.
 """
+import datetime
 import json
 import urllib.error
 import urllib.request
@@ -74,10 +75,12 @@ class AlpacaPaper:
     def liquidity(self, symbol):
         """20-day average daily dollar volume from daily bars. Consolidated feed first, IEX as a labelled fallback."""
         n = config.LIQUIDITY["lookback_days"]
+        # Alpaca returns bars: null when no start is given, which would fail every name on the volume rule.
+        start = (datetime.datetime.now(datetime.timezone.utc) - datetime.timedelta(days=45)).strftime("%Y-%m-%d")
         for feed in ("sip", "iex"):
             try:
                 d = self._req("GET", f"https://{config.DATA_HOST}/v2/stocks/{symbol}/bars?timeframe=1Day"
-                                     f"&limit={n}&adjustment=raw&feed={feed}&sort=desc")
+                                     f"&limit={n}&adjustment=raw&feed={feed}&sort=desc&start={start}")
             except BrokerError:
                 continue
             bars = d.get("bars") or []
