@@ -39,10 +39,21 @@ def dispatch(token, repo=REPO, workflow=WORKFLOW, ref=REF, opener=urllib.request
 
 
 class handler(BaseHTTPRequestHandler):
+    # Vercel Schedules reach a path target with POST (its own scheduler), and a plain GET is what a person or curl
+    # would send. Both go through the same guard below.
+    def do_POST(self):
+        self._handle()
+
     def do_GET(self):
-        # Vercel Schedules call this path with x-vercel-cron; anyone else gets nothing. A stranger triggering a paper
-        # tick would only waste CI minutes, but there is no reason to leave the door open.
-        if not (self.headers.get("x-vercel-cron") or self.headers.get("X-Vercel-Cron")):
+        self._handle()
+
+    def _handle(self):
+        # A scheduled call carries x-vercel-cron; a browser always carries Referer or Origin. Anything else that looks
+        # like a person's browser gets nothing. A stranger triggering a paper tick would only waste CI minutes, but
+        # there is no reason to leave the door open.
+        cron = self.headers.get("x-vercel-cron") or self.headers.get("X-Vercel-Cron")
+        browserish = self.headers.get("Referer") or self.headers.get("Origin")
+        if not cron and browserish:
             out = json.dumps({"ok": False, "note": "not a scheduled call"}).encode()
             self.send_response(403)
             self.send_header("Content-Type", "application/json")
