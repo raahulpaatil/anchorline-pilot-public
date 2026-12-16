@@ -18,18 +18,18 @@
  },
  "demo": false,
  "family": {
-  "cash": 7200.000000000001,
+  "cash": 7142.857142857144,
   "completed": 0,
   "curve": [],
   "family": "Representative family",
   "gain": 0.0,
   "open": 0,
   "return_pct": 0.0,
-  "share_pct": 7.2,
-  "start_value": 7200.000000000001,
-  "value": 7200.000000000001
+  "share_pct": 7.142857142857143,
+  "start_value": 7142.857142857144,
+  "value": 7142.857142857144
  },
- "generated_at": "2026-12-16T04:21:34.908911+00:00",
+ "generated_at": "2026-12-16T05:12:01.006681+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],

@@ -153,5 +153,22 @@ class StateWithoutMail(unittest.TestCase):
             self.assertEqual(state["karthik"]["reports"], [])        # no report, and nothing broke
 
 
+class FamilyView(unittest.TestCase):
+    def test_exact_equal_share_with_cents_and_nothing_about_other_families(self):
+        db = store.load(tempfile.mkdtemp())
+        f = export.family(db)
+        self.assertAlmostEqual(f["share_pct"], 100 / 14, places=9)
+        self.assertEqual(round(f["value"], 2), 7142.86)
+        self.assertEqual(round(f["start_value"], 2), 7142.86)
+        self.assertEqual(sorted(f), ["cash", "completed", "curve", "family", "gain", "open", "return_pct",
+                                     "share_pct", "start_value", "value"])      # no count, no names, no totals of others
+
+    def test_anand_view_is_a_summary_not_a_trade_list(self):
+        p, db, b, _ = make(HOT)
+        a = export.anand(db)
+        self.assertEqual(sorted(a), ["curve", "recent", "stats"])
+        self.assertLessEqual(len(a["recent"]), 5)
+
+
 if __name__ == "__main__":
     unittest.main()

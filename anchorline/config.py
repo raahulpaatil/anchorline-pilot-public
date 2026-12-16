@@ -77,7 +77,10 @@ COST = {
 }
 
 # Representative family dashboard: one family's share of the portfolio.
-FAMILY = {"name": "Representative family", "share_pct": 7.2}
+# Equal split across the families in the pilot: the exact fraction, never a rounded figure. Only the resulting share
+# is published; the family view carries nothing about any other family.
+FAMILY_COUNT = 14
+FAMILY = {"name": "Representative family", "share_pct": 100.0 / FAMILY_COUNT}
 
 DB_PATH = os.environ.get("ANCHORLINE_DB", "anchorline.db")
 

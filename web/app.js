@@ -125,7 +125,7 @@ function family(d) {
   return `<h1>${esc(d.family)}</h1><p class="sub">This view shows this family's share only.</p>
   <div class="card reveal" style="margin-bottom:16px"><div class="kpi"><div class="l">Current value of your share</div></div><div class="big">$${num(d.value)}</div>
    <p class="sub" style="margin:8px 0 0">${sgn(d.gain, 2, "$")} · ${sgn(d.return_pct, 2, "")}% since the pilot began · started at ${usd(d.start_value)}</p></div>
-  <div class="grid kpis">${kpi("Your share of the portfolio", num(d.share_pct, 1, "", "%"))}${kpi("Cash in your share", usd(d.cash))}${kpi("Trades finished", num(d.completed, 0), `${d.open} positions open`)}</div>
+  <div class="grid kpis">${kpi("Your share of the portfolio", num(d.share_pct, 4, "", "%"))}${kpi("Cash in your share", usd(d.cash))}${kpi("Trades finished", num(d.completed, 0), `${d.open} positions open`)}</div>
   <div class="card reveal" style="--i:3"><h2>Value of your share</h2>${line(d.curve, "value", "Value of your share")}</div>`;
 }
 function anand(d) {
