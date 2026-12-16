@@ -32,6 +32,25 @@ Nothing secret is in the repo or the dashboard. `.env.example` lists names only;
 `ALPACA_BASE_URL` (optional) must be exactly `https://paper-api.alpaca.markets`; anything else stops the program.
 The published state omits mail bodies and any sender that is not the owner address.
 
+## Mail transport
+
+`mailer.open_mailbox()` is the single entry point. It picks, in order:
+1. **Gmail API over OAuth** when `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `GOOGLE_REFRESH_TOKEN` are all set (`gmailbox.py`).
+   The refresh token needs the `gmail.send` and `gmail.readonly` scopes. Reading never marks mail as read; the spam
+   label is read too, and mail found there is logged as such.
+2. **SMTP and IMAP with an app password** when `MAIL_ADDRESS` and `MAIL_PASSWORD` are set.
+3. No mailbox: the report and the mail poll are skipped with a warning; scanning and trading continue.
+
+**Refresh-token lifetime.** The Google consent screen is in *Testing* mode, so the refresh token expires after 7 days.
+The pilot window ends 18 December, so that is acceptable, but if the token is made earlier than 11 December plus the
+window it can die mid-week: a dead token shows up as a failed `mail` job whose note says `invalid_grant` and
+that the token is expired or revoked. The fix is a new refresh token in the `GOOGLE_REFRESH_TOKEN` secret.
+
+**Authentication of Karthik's mail.** Only the exact address squad_1@pg27.mesaschool.co is obeyed. The Gmail API payload
+carries the same `Authentication-Results` and `Received-SPF` headers as IMAP; an explicit `fail` is rejected, a `pass` is
+recorded in the log line, and if the message carries no verdict at all the address match alone is used and the log says
+so (no pass is invented).
+
 ## Commands
 
     python3 -m unittest discover -s tests -t .     # all mocked, no network

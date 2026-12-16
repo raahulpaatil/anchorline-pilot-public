@@ -123,6 +123,14 @@ def alpaca_keys():
     return kid, sec
 
 
+def google_settings():
+    """Gmail API credentials (OAuth client + refresh token). All three, or the Gmail API is not used."""
+    def clean(k):
+        return "".join((os.environ.get(k) or "").split()) or None
+    return {"client_id": clean("GOOGLE_CLIENT_ID"), "client_secret": clean("GOOGLE_CLIENT_SECRET"),
+            "refresh_token": clean("GOOGLE_REFRESH_TOKEN")}
+
+
 def report_to():
     """Who the evening report and the acknowledgements go to. REPORT_TO (an environment variable, never stored in the
     repo) overrides the default squad address, so the recipient can be swapped without a code change."""

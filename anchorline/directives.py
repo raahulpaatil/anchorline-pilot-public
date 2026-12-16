@@ -20,7 +20,10 @@ def sender_is_karthik(from_header, auth_results=""):
     for bad in ("spf=fail", "dkim=fail", "dmarc=fail"):
         if bad in ar:
             return False, f"authentication failed ({bad})"
-    return True, "exact sender match"
+    verdicts = [t for t in ("spf=pass", "dkim=pass", "dmarc=pass") if t in ar]
+    if verdicts:
+        return True, "exact sender match; receiving server says " + " ".join(verdicts)
+    return True, "exact sender match; no authentication verdict on the message, so the address match alone was used"
 
 
 def parse(body):

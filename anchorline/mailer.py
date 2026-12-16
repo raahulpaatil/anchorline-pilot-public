@@ -136,6 +136,12 @@ class NoMailbox:
 
 
 def open_mailbox():
+    """The single entry point. Gmail API (OAuth refresh token) if all three GOOGLE_* are set, else SMTP/IMAP with an app
+    password, else NoMailbox."""
+    g = config.google_settings()
+    if g["client_id"] and g["client_secret"] and g["refresh_token"]:
+        from .gmailbox import GmailMailbox
+        return GmailMailbox(g)
     s = config.mail_settings()
     if not s["address"] or not s["password"]:
         return NoMailbox()

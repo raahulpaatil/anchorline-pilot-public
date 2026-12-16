@@ -43,7 +43,7 @@ def run(broker, mailbox, http, now, resolver=None):
             return 3
         print(f"alpaca paper ok: status={acct['status']} equity={acct['equity']:.2f} settled_cash={acct['settled_cash']:.2f}")
         if not mailbox.enabled:
-            print("::warning::MAIL_ADDRESS / MAIL_PASSWORD not set: no evening report will be sent and Karthik's emails "
+            print("::warning::No mailbox configured (GOOGLE_* or MAIL_*): no evening report will be sent and Karthik's emails "
                   "cannot be read until they are. Scanning and trading continue.")
             print("WARNING: mailbox not configured; report and mail poll skipped, trading continues")
         pilot = Pilot(db, broker, http, mailbox, resolver)
@@ -87,7 +87,8 @@ def main(argv):
         mb = open_mailbox()
         if mb.enabled:
             info = mb.verify()
-            print("mailbox: SMTP and IMAP login ok (nothing sent); spam folder:", (info or {}).get("spam_folder"))
+            how = "Gmail API (OAuth)" if type(mb).__name__ == "GmailMailbox" else "SMTP and IMAP"
+            print(f"mailbox: {how} login ok (nothing sent); spam folder:", (info or {}).get("spam_folder"))
         else:
             print("mailbox: not configured (optional): reports and email directives are off")
         return 0
