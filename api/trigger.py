@@ -1,0 +1,56 @@
+"""Scheduled trigger for the GitHub Actions tick.
+
+Vercel Schedules calls this function (it has no public URL) on the same cron times the workflow used to own. It asks
+GitHub to run the tick workflow, so the tick itself still runs in GitHub Actions and nothing about the trading code
+changes. The token lives only in the Vercel environment: it needs Actions: read and write on this one repository.
+
+No secret is ever logged. A failure answers with the status GitHub returned, and nothing else.
+"""
+import json
+import os
+import urllib.error
+import urllib.request
+from http.server import BaseHTTPRequestHandler
+
+REPO = os.environ.get("GITHUB_REPO") or "raahulpaatil/anchorline-pilot-public"
+WORKFLOW = os.environ.get("GITHUB_WORKFLOW") or "tick.yml"
+REF = os.environ.get("GITHUB_REF_NAME") or "main"
+TOKEN_ENV = "GITHUB_DISPATCH_TOKEN"
+
+
+def dispatch(token, repo=REPO, workflow=WORKFLOW, ref=REF, opener=urllib.request.urlopen, timeout=15):
+    """Ask GitHub to run the workflow. Returns (status, body). Never raises for an HTTP error."""
+    url = f"https://api.github.com/repos/{repo}/actions/workflows/{workflow}/dispatches"
+    body = json.dumps({"ref": ref}).encode()
+    req = urllib.request.Request(url, data=body, method="POST", headers={
+        "Accept": "application/vnd.github+json",
+        "Authorization": f"Bearer {token}",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "Content-Type": "application/json",
+        "User-Agent": "anchorline-pilot-scheduler",
+    })
+    try:
+        with opener(req, timeout=timeout) as r:
+            return r.status, (r.read() or b"")[:200]
+    except urllib.error.HTTPError as e:
+        return e.code, (e.read() or b"")[:200]
+    except urllib.error.URLError as e:
+        return 0, str(e.reason).encode()[:200]
+
+
+class handler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        token = (os.environ.get(TOKEN_ENV) or "").strip()
+        if not token:
+            status, note = 503, f"{TOKEN_ENV} is not set"
+        else:
+            status, _gh = dispatch(token)
+            note = "queued" if status == 204 else f"github said {status}"
+        out = json.dumps({"ok": status == 204, "note": note, "workflow": WORKFLOW, "ref": REF}).encode()
+        code = 200 if status == 204 else (status if 400 <= status < 600 else 502)
+        self.send_response(code)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
