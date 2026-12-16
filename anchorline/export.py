@@ -44,6 +44,8 @@ def karthik(db):
         "stats": _stats(db), "curve": _curve(db),
         "trades": db.q("SELECT * FROM trades ORDER BY id DESC"),
         "sources": srcs,
+        "evidence": db.q("SELECT e.news_id,e.family,e.stance,e.weight,e.answered,e.origin,e.title,e.url,e.published_at,"
+                         "e.outlet,e.link_ok FROM evidence e JOIN trades t ON t.news_id=e.news_id ORDER BY e.news_id"),
         "source_log": db.q("SELECT * FROM source_log ORDER BY id DESC LIMIT 60"),
         "costs": costs,
         "directives": db.q("SELECT d.id,d.at,d.changes,d.note,d.email_id,e.subject,e.from_addr FROM directives d "

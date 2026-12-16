@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime, time, timedelta, timezone
 
 from . import calendar_us as cal
-from . import config, directives, liquidity, net, sources
+from . import config, consensus, directives, liquidity, net, sources
 from .budget import OutOfTime
 from .db import now_iso
 from .signals import TickerResolver, assess, assess_body, sec_doc_url, worth_opening
@@ -44,13 +44,22 @@ def cash_guard(equity, settled_cash, pending_buys, notional, cond):
 
 
 class Pilot:
-    def __init__(self, db, broker, http, mailbox, resolver=None, budget=None):
+    def __init__(self, db, broker, http, mailbox, resolver=None, budget=None, panel=None):
         self.db, self.broker, self.http, self.mail = db, broker, http, mailbox
         self.resolver = resolver
+        self.panel = panel           # consensus.Panel; built on first use (it needs the ticker list)
         self.budget = budget         # optional budget.Budget (serverless call); None = unbounded (tests, local runs)
         self.checkpoint = None       # optional callable: persist state (set by `tick`). Called with urgent=True just
                                      # before an order leaves, so a killed call can never orphan a position.
         sources.seed(db)
+        consensus.seed(db)
+
+    def _panel(self):
+        if self.panel is None:
+            if self.resolver is None:
+                self.resolver = TickerResolver(self.http)
+            self.panel = consensus.Panel(self.http, self.resolver)
+        return self.panel
 
     # ---------- helpers ----------
     def left(self):
@@ -217,6 +226,41 @@ class Pilot:
             return html if status == 200 else ""
         return html
 
+    def _cross_check(self, n, now):
+        """Ask the other source families about this catalyst (at most every few minutes per item)."""
+        row = self.db.one("SELECT cx_state, cx_at FROM news WHERE id=?", (n["id"],))
+        panel = self._panel()
+        if row["cx_state"] in ("pass", "veto") and row["cx_at"]:
+            old = self.db.q("SELECT * FROM evidence WHERE news_id=?", (n["id"],))
+            if old:
+                return {"state": row["cx_state"], "note": self.db.one("SELECT cx_note FROM news WHERE id=?",
+                                                                      (n["id"],))["cx_note"],
+                        "votes": None, "stored": True}
+        if row["cx_state"] == "wait" and row["cx_at"]:
+            try:
+                if now.astimezone(timezone.utc) - datetime.fromisoformat(row["cx_at"]) < consensus.RECHECK:
+                    return {"state": "wait", "note": self.db.one("SELECT cx_note FROM news WHERE id=?",
+                                                                 (n["id"],))["cx_note"], "votes": None}
+            except ValueError:
+                pass
+        res = panel.evaluate(self.db, n, now.astimezone(timezone.utc))
+        if res["state"] == "pass":
+            panel.verify_links(res["votes"], res["origin"])
+        consensus.store(self.db, n["id"], res, now.astimezone(timezone.utc).isoformat())
+        return res
+
+    def _cx_text(self, n):
+        """The written cross-check that goes into the trade's reason: who confirmed, with links that open."""
+        rows = self.db.q("SELECT * FROM evidence WHERE news_id=? ORDER BY family", (n["id"],))
+        note = self.db.one("SELECT cx_note FROM news WHERE id=?", (n["id"],))["cx_note"] or ""
+        ev = []
+        for r in rows:
+            if r["stance"] > 0 and not r["origin"] and r["title"]:
+                shown = r["url"] if r["link_ok"] else "(link not shown: does not open logged out)"
+                nm = consensus.FAMILIES[r["family"]][0].split(" (")[0]
+                ev.append(f"{nm} [{r['outlet']}]: \"{r['title'][:110]}\" ({r['published_at'][:16]}Z) {shown}")
+        return "Cross-check: " + note + (" Corroboration: " + " | ".join(ev) if ev else "")
+
     def _check_link(self, n):
         if n["link_ok"] is not None:
             return bool(n["link_ok"])
@@ -264,6 +308,15 @@ class Pilot:
             if sym in held or sym in cond["blocked_symbols"]:
                 continue
             try:
+                cx = self._cross_check(n, now)
+            except OutOfTime:
+                break
+            if cx["state"] != "pass":
+                tag = "excluded [rule: cross_check]" if cx["state"] == "veto" else "not bought [rule: cross_check]"
+                self.db.x("UPDATE news SET acted=?,exclusion=? WHERE id=?",
+                          (-1 if cx["state"] == "veto" else 0, f"{tag}: {cx['note']}", n["id"]))
+                continue
+            try:
                 link_ok = self._check_link(n)
             except OutOfTime:
                 break
@@ -298,7 +351,8 @@ class Pilot:
                 continue
             reason = (f"News-driven entry. Catalyst score {n['score']:+.2f} (bar {cond['min_signal_score']:.2f}). "
                       f"{n['rationale']} Article: {n['title']} ({n['url']}), published "
-                      f"{n['published_at']}, link verified: {n['link_note']}. Liquidity {lnote}. Source: {n['source_id']}. "
+                      f"{n['published_at']}, link verified: {n['link_note']}. {self._cx_text(n)} "
+                      f"Liquidity {lnote}. Source: {n['source_id']}. "
                       f"Planned exit: within {cond['max_hold_trading_days']} trading days, stop -{cond['stop_loss_pct']}%, "
                       f"target +{cond['take_profit_pct']}%.")
             ok_cash, cash_note = cash_guard(acct["equity"], acct["settled_cash"], pending, notional, cond)
@@ -358,6 +412,7 @@ class Pilot:
                     self.db.x("UPDATE trades SET status='completed',exit_qty=?,exit_price=?,exit_filled_at=?,pnl=?,pnl_pct=? WHERE id=?",
                               (o["filled_qty"], o["filled_avg_price"], o["filled_at"], round(pnl, 2), round(pct, 3), t["id"]))
                     sources.record_outcome(self.db, t["source_id"], pct)   # learning
+                    consensus.learn(self.db, t["news_id"], pct)            # the cross-checking families learn too
                     changed += 1
                 elif o["status"] in ("canceled", "expired", "rejected"):
                     self.db.x("UPDATE trades SET status='open',exit_order_id=NULL WHERE id=?", (t["id"],))

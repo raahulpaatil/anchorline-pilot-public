@@ -118,7 +118,7 @@ def refresh(db, http, resolver, now=None):
     seed(db)
     probed = []
     todo = []
-    for src in db.q("SELECT * FROM sources"):
+    for src in db.q("SELECT * FROM sources WHERE kind != 'cx'"):      # cross-check families are asked per company
         if src["status"] == "dropped" and src["status_reason"].startswith(("fetch failed", "empty")):
             try:
                 if now - datetime.fromisoformat(src["status_at"]) < REPROBE_AFTER:

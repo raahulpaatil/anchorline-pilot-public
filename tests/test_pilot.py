@@ -5,7 +5,7 @@ from datetime import date, datetime, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
 
-from anchorline import calendar_us as cal, config, directives, report, scheduler, sources
+from anchorline import calendar_us as cal, config, consensus, directives, report, scheduler, sources
 from anchorline.broker import AlpacaPaper, FakeBroker
 from anchorline.db import DB
 from anchorline.engine import Pilot, size_entry
@@ -25,12 +25,53 @@ def feed(items):
 PAGE = "<html>" + ("article text " * 300) + "</html>"
 
 
+CX_PUB = "Wed, 16 Dec 2026 14:30:00 +0000"
+
+
 class FakeHttp:
-    def __init__(self, feeds=None, pages=None):
-        self.feeds, self.pages, self.calls = feeds or {}, pages or {}, 0
+    """Serves feeds and pages. The per-company cross-check feeds (SEC, Yahoo, Google News, Seeking Alpha) answer by
+    default with items that agree with the catalyst; `cx` replaces what a family says: {"yahoo": [(title, url)], ...}
+    ([] = answers but silent, None = the feed is down)."""
+
+    def __init__(self, feeds=None, pages=None, cx=None):
+        self.feeds, self.pages, self.calls, self.cx = feeds or {}, pages or {}, 0, cx or {}
+
+    def _cx(self, url):
+        import re as _re
+        from urllib.parse import unquote
+        fam = sym = None
+        if "feeds.finance.yahoo.com" in url:
+            fam, sym = "yahoo", _re.search(r"s=([A-Z.]+)", url).group(1)
+        elif "news.google.com/rss/search" in url:
+            fam, sym = "gnews", unquote(_re.search(r"q=([^+&]+)", url).group(1))
+        elif "seekingalpha.com/api" in url:
+            fam, sym = "sa", _re.search(r"combined/([A-Z.]+)\.xml", url).group(1)
+        elif "browse-edgar?action=getcompany" in url:
+            fam, sym = "sec", "AAA"
+        if fam is None:
+            return None
+        items = self.cx.get(fam, "default")
+        if items is None:
+            return 503, url, "", ""
+        if items == "default":
+            T = f"{sym} raises full-year guidance and reports record revenue"
+            items = {"yahoo": [(T, "https://finance.example/y1")],
+                     "gnews": [(T + " - Reuters", "https://news.example/g1"), (T + " - Dealroom", "https://news.example/g2")],
+                     "sa": [(T, "https://sa.example/s1")],
+                     "sec": [("8-K - Current report", "https://www.sec.gov/Archives/x-index.htm")]}[fam]
+        rows = "".join(
+            f"<item><title>{t}</title><link>{u}</link><pubDate>{CX_PUB}</pubDate>"
+            f"<description>{'Item 2.02: Results of Operations' if fam == 'sec' else t}</description></item>"
+            for t, u in items)
+        return 200, url, "application/xml", f"<rss><channel>{rows}</channel></rss>"
 
     def get(self, url, timeout=20, max_bytes=0):
         self.calls += 1
+        r = self._cx(url)
+        if r is not None:
+            return r
+        if url.startswith(("https://finance.example", "https://news.example", "https://sa.example")):
+            return 200, url, "text/html", PAGE
         if url in self.feeds:
             return 200, url, "application/xml", self.feeds[url]
         if url in self.pages:
@@ -43,9 +84,9 @@ NOW = datetime(2026, 12, 16, 15, 0, tzinfo=UTC)      # 10:00 ET Wed 16 Dec
 PUB = "Wed, 16 Dec 2026 14:00:00 +0000"
 
 
-def make(items, prices=None, pages=None):
+def make(items, prices=None, pages=None, cx=None):
     url = sources.CANDIDATES[1][3]
-    http = FakeHttp({url: feed(items)}, pages if pages is not None else {i[1]: PAGE for i in items})
+    http = FakeHttp({url: feed(items)}, pages if pages is not None else {i[1]: PAGE for i in items}, cx)
     db = DB(":memory:")
     b = FakeBroker(prices=prices or {"AAA": 50.0, "BBB": 20.0, "CCC": 10.0})
     p = Pilot(db, b, http, FakeMailbox(), RES)

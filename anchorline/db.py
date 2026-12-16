@@ -42,6 +42,10 @@ CREATE TABLE IF NOT EXISTS reports(
   day TEXT PRIMARY KEY, sent_at TEXT, subject TEXT, body TEXT, quiet INTEGER);
 CREATE TABLE IF NOT EXISTS plan(
   day TEXT, news_id TEXT, symbol TEXT, score REAL, note TEXT, PRIMARY KEY(day, news_id));
+CREATE TABLE IF NOT EXISTS evidence(
+  news_id TEXT, family TEXT, stance INTEGER, weight REAL, answered INTEGER, origin INTEGER,
+  title TEXT, url TEXT, published_at TEXT, outlet TEXT, link_ok INTEGER, link_note TEXT,
+  PRIMARY KEY(news_id, family));
 CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT);
 """
 
@@ -62,7 +66,9 @@ class DB:
             self.conn.executescript(SCHEMA)
             for table, col, typ in (("trades", "catalyst_score", "REAL"), ("trades", "min_score", "REAL"),
                                     ("trades", "liquidity_note", "TEXT"), ("news", "exclusion", "TEXT"),
-                                    ("emails", "folder", "TEXT")):
+                                    ("emails", "folder", "TEXT"), ("news", "cx_state", "TEXT"),
+                                    ("news", "cx_agree", "REAL"), ("news", "cx_note", "TEXT"),
+                                    ("news", "cx_at", "TEXT")):
                 try:
                     self.conn.execute(f"ALTER TABLE {table} ADD COLUMN {col} {typ}")
                 except sqlite3.OperationalError:
