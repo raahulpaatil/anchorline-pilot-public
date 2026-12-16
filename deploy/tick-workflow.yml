@@ -1,0 +1,50 @@
+name: tick
+
+# One scan-and-trade pass, on a schedule. It runs exactly `python -m anchorline tick`, the same command you
+# run by hand or locally. State lives in data/ in this repo and is committed back with the workflow's own token.
+on:
+  schedule:
+    # Times are UTC. December = US standard time, so 09:30-16:00 ET is 14:30-21:00 UTC.
+    - cron: "*/15 14-21 * * 1-5"   # every 15 minutes through the US session (and the 16:05 ET end-of-day pass)
+    - cron: "0,30 13 * * 1-5"      # pre-open: 08:00 and 08:30 ET (18:30 and 19:00 IST) -> overnight scan + evening report
+  workflow_dispatch: {}            # manual run from the Actions tab
+
+permissions:
+  contents: write                  # lets the built-in GITHUB_TOKEN commit data/ back; nothing else is granted
+
+concurrency:
+  group: anchorline-tick           # one run at a time, because two runs would race on the state files
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run one tick
+        env:
+          ALPACA_KEY_ID: ${{ secrets.ALPACA_KEY_ID }}
+          ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
+          MAIL_ADDRESS: ${{ secrets.MAIL_ADDRESS }}
+          MAIL_PASSWORD: ${{ secrets.MAIL_PASSWORD }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          IMAP_HOST: ${{ secrets.IMAP_HOST }}
+        run: python -m anchorline tick
+      - name: Commit state back
+        if: always()                # even if a job inside the tick failed, keep what was recorded
+        run: |
+          git config user.name  "anchorline-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then echo "no state change"; exit 0; fi
+          git commit -m "state: $(date -u +%Y-%m-%dT%H:%MZ)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep $((i * 5))
+          done
+          echo "could not push state" >&2; exit 1

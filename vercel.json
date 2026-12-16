@@ -1,0 +1,12 @@
+{
+  "outputDirectory": "web",
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/karthik", "destination": "/index.html" },
+    { "source": "/family", "destination": "/index.html" },
+    { "source": "/anand", "destination": "/index.html" }
+  ],
+  "headers": [
+    { "source": "/(.*)", "headers": [ { "key": "X-Content-Type-Options", "value": "nosniff" } ] }
+  ]
+}

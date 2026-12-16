@@ -1,0 +1,75 @@
+{
+ "anand": {
+  "curve": [],
+  "recent": [],
+  "stats": {
+   "best": null,
+   "cash": 100000.0,
+   "completed": 0,
+   "equity": 100000.0,
+   "open": 0,
+   "realised_pnl": 0,
+   "return_pct": 0.0,
+   "start": 100000.0,
+   "target": 20,
+   "win_rate": null,
+   "worst": null
+  }
+ },
+ "demo": false,
+ "family": {
+  "cash": 7200.000000000001,
+  "completed": 0,
+  "curve": [],
+  "family": "Representative family",
+  "gain": 0.0,
+  "open": 0,
+  "return_pct": 0.0,
+  "share_pct": 7.2,
+  "start_value": 7200.000000000001,
+  "value": 7200.000000000001
+ },
+ "generated_at": "2026-12-16T04:21:34.908911+00:00",
+ "karthik": {
+  "conditions": {
+   "blocked_symbols": [],
+   "cash_floor_pct": 5.0,
+   "max_hold_trading_days": 3,
+   "max_new_entries_per_day": 8,
+   "max_position_pct": 10.0,
+   "min_price": 3.0,
+   "min_signal_score": 0.3,
+   "stop_loss_pct": 1.5,
+   "take_profit_pct": 2.0,
+   "target_position_pct": 7.0,
+   "trading_enabled": true
+  },
+  "costs": [],
+  "curve": [],
+  "directives": [],
+  "emails": [],
+  "excluded": [],
+  "liquidity_rule": "listed on NYSE/NASDAQ/AMEX/ARCA; price >= $5; 20-day average dollar volume >= $10,000,000; order <= 0.5% of that volume",
+  "reports": [],
+  "source_log": [],
+  "sources": [],
+  "stats": {
+   "best": null,
+   "cash": 100000.0,
+   "completed": 0,
+   "equity": 100000.0,
+   "open": 0,
+   "realised_pnl": 0,
+   "return_pct": 0.0,
+   "start": 100000.0,
+   "target": 20,
+   "win_rate": null,
+   "worst": null
+  },
+  "trades": [],
+  "window": [
+   "2026-12-14",
+   "2026-12-18"
+  ]
+ }
+}
