@@ -34,6 +34,9 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           IMAP_HOST: ${{ secrets.IMAP_HOST }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
           REPORT_TO: squad_1@pg27.mesaschool.co   # the squad address the brief names; the report never goes anywhere else
         run: python -m anchorline tick
       - name: Commit state back
