@@ -87,6 +87,7 @@ function tradeRows(trades) {
 const trustCell = t => `<div class="trust"><span class="t"><i style="width:${(t * 100).toFixed(0)}%"></i></span><span class="num">${fmt(t)}</span></div>`;
 const ORDER = {followed: 0, candidate: 1, dropped: 2};
 
+const HOW = `<ol class="how"><li><b>Pick a trade below</b>Select its row to see the full written reason and the scores.</li><li><b>Open its news link</b>It opens without a login and was published before the buy.</li><li><b>Compare the facts</b>The detail shows the publish time, the entry time and the broker order numbers.</li></ol>`;
 function karthik(d) {
   const s = d.stats, today = d.costs.at(-1), tot = d.costs.reduce((a, c) => a + c.total_usd, 0), runs = d.costs.reduce((a, c) => a + c.runs, 0);
   const src = capped([...d.sources].sort((a, b) => (ORDER[a.status] ?? 1) - (ORDER[b.status] ?? 1)), (x, h) =>
@@ -101,7 +102,7 @@ function karthik(d) {
       cell("Portfolio value", usd(s.equity), `started at $100,000.00`, true),
       cell("Return", delta(s.return_pct, 2, "", "%"), `realised ${usd(s.realised_pnl)}`),
       cell("Finished trades", `${s.completed}<span class="sub"> of ${s.target}</span>`, `${s.open} open now`),
-      cell("Cost today", today ? usd(today.total_usd, 3) : "–", today ? `${today.runs} runs · ${today.api_calls} API calls` : "no runs yet")]) +
+      cell("Cost today", today ? usd(today.total_usd, 3) : "–", today ? `${today.runs} runs · ${today.api_calls} API calls` : "no runs yet")]) + HOW +
     `<div class="grid"><div class="card fillbox"><div class="head"><h2>Portfolio value</h2><span>from $100,000.00</span></div>
       ${chartSlot({kind: "line", pts: d.curve, key: "equity", name: "Portfolio value", ref: {value: 100000, label: "Start $100,000"}}, "The curve appears once the system has taken its first snapshots.")}</div>
      <div class="card"><div class="head"><h2>Road to 20 finished trades</h2><span>${Math.max(0, s.target - s.completed)} to go</span></div>${road(d)}</div></div>
@@ -140,7 +141,7 @@ function family(d) {
 function anand(d) {
   const s = d.stats;
   return {
-    title: "How the portfolio is doing", sub: "A summary for Mr Anand.",
+    title: "How the portfolio is doing", sub: `The portfolio is worth ${usd(s.equity)}, ${s.equity >= 100000 ? "up" : "down"} ${Math.abs(s.return_pct).toFixed(2)}% since the start. ${s.completed} of ${s.target} required trades are finished and ${s.open} ${s.open === 1 ? "is" : "are"} open. Everything here is paper money.`,
     body: strip([
       cell("Portfolio value", usd(s.equity), "started at $100,000.00", true),
       cell("Return since the start", delta(s.return_pct, 2, "", "%"), `${delta(s.equity - 100000, 2, "$")} on $100,000.00`),
@@ -169,7 +170,7 @@ function staleNote(gen) {   // runs happen 13:00-22:00 UTC on weekdays; a long s
 }
 const VIEWS = {karthik, family, anand};
 const NAMES = {karthik: "Karthik", family: "Family", anand: "Mr Anand"};
-const MARK = `<svg viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M6 11h12M4 14c0 3.5 3.6 6 8 6s8-2.5 8-6"/></svg>`;
+const MARK = `<svg viewBox="0 0 24 24" fill="none" stroke="#ecebe8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="5" r="2"/><path d="M12 7v13M6 11h12M4 14c0 3.5 3.6 6 8 6s8-2.5 8-6"/></svg>`;
 
 function chrome(v, demo, gen, win) {
   const nav = Object.keys(VIEWS).map(k => `<a href="/${k}" ${k === view ? 'aria-current="page"' : ""}>${NAMES[k]}</a>`).join("");
