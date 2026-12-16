@@ -167,11 +167,15 @@ function dataUrls() {
   return u;
 }
 async function getState() {
-  let last;
-  for (const u of dataUrls()) {
-    try { const r = await fetch(u, {cache: "no-store"}); if (r.ok) return await r.json(); last = r.status; } catch (e) { last = e; }
-  }
-  throw new Error("state.json unreachable: " + last);
+  // Ask every source at once and keep the newest copy: either CDN can briefly serve a stale file.
+  const got = await Promise.allSettled(dataUrls().map(async u => {
+    const r = await fetch(u, {cache: "no-store"});
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return r.json();
+  }));
+  const ok = got.filter(g => g.status === "fulfilled").map(g => g.value);
+  if (!ok.length) throw new Error("state.json unreachable");
+  return ok.reduce((a, b) => (String(b.generated_at) > String(a.generated_at) ? b : a));
 }
 async function load(first) {
   try {
