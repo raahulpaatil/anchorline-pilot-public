@@ -16,6 +16,7 @@ REPO = os.environ.get("GITHUB_REPO") or "raahulpaatil/anchorline-pilot-public"
 WORKFLOW = os.environ.get("GITHUB_WORKFLOW") or "tick.yml"
 REF = os.environ.get("GITHUB_REF_NAME") or "main"
 TOKEN_ENV = "GITHUB_DISPATCH_TOKEN"
+SECRET_ENV = "CRON_SECRET"      # Vercel sends its value as "Authorization: Bearer <CRON_SECRET>" on every invocation
 
 
 def dispatch(token, repo=REPO, workflow=WORKFLOW, ref=REF, opener=urllib.request.urlopen, timeout=15):
@@ -39,21 +40,27 @@ def dispatch(token, repo=REPO, workflow=WORKFLOW, ref=REF, opener=urllib.request
 
 
 class handler(BaseHTTPRequestHandler):
-    # Vercel Schedules reach a path target with POST (its own scheduler), and a plain GET is what a person or curl
-    # would send. Both go through the same guard below.
+    # Vercel Schedules reach a path target with POST; a person or curl would use GET. Both land in do_GET.
     def do_POST(self):
-        self._handle()
+        self.do_GET()
 
     def do_GET(self):
-        self._handle()
-
-    def _handle(self):
-        # A scheduled call carries x-vercel-cron; a browser always carries Referer or Origin. Anything else that looks
-        # like a person's browser gets nothing. A stranger triggering a paper tick would only waste CI minutes, but
-        # there is no reason to leave the door open.
+        # A scheduled call carries x-vercel-cron; a browser always carries Referer or Origin. A browser request with no
+        # cron header gets nothing: a stranger triggering a paper tick would only waste CI minutes, but there is no
+        # reason to leave the door open.
+        secret = (os.environ.get(SECRET_ENV) or "").strip()
+        auth = (self.headers.get("Authorization") or "").strip()
+        if secret and auth != f"Bearer {secret}":
+            out = json.dumps({"ok": False, "note": "bad or missing cron secret"}).encode()
+            self.send_response(401)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(out)))
+            self.end_headers()
+            self.wfile.write(out)
+            return
         cron = self.headers.get("x-vercel-cron") or self.headers.get("X-Vercel-Cron")
         browserish = self.headers.get("Referer") or self.headers.get("Origin")
-        if not cron and browserish:
+        if not secret and not cron and browserish:
             out = json.dumps({"ok": False, "note": "not a scheduled call"}).encode()
             self.send_response(403)
             self.send_header("Content-Type", "application/json")
