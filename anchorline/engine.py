@@ -99,12 +99,13 @@ class Pilot:
                 n_spam += 1
             if ok:
                 changes, notes = directives.parse(m["body"])
+                before = self.conditions()
                 directives.record(self.db, m["message_id"], m["body"], changes, notes)
                 handled = f"directive applied: {json.dumps(changes)}" + (f"; not understood: {notes}" if notes else "")
                 if folder == "SPAM":
                     handled += "; FOUND IN THE SPAM FOLDER (exact sender matched), applied anyway"
                 n_dir += 1
-                self._ack(m, changes, notes)
+                self._ack(m, changes, notes, before)
             elif folder == "SPAM":
                 handled += " (in spam folder)"
             self.db.x("INSERT INTO emails(message_id,direction,from_addr,to_addr,subject,body,at,trusted,handled,folder) "
@@ -117,16 +118,22 @@ class Pilot:
             note += f", {n_spam} found in SPAM folder"
         return note
 
-    def _ack(self, m, changes, notes):
-        lines = ["Received your change to the pilot conditions. From now on:"]
+    def _ack(self, m, changes, notes, before):
+        after = self.conditions()
+        lines = []
         if m.get("folder") == "SPAM":
-            lines.insert(0, "NOTE: your email was in my spam folder, not the inbox. It was accepted because the sender "
-                            "address matched exactly. Please mark it 'not spam' so later changes arrive normally.")
-        pretty = {k: v for k, v in changes.items()}
-        lines += [f"  - {k} = {v}" for k, v in pretty.items()] or ["  - (no rule change recognised)"]
+            lines += ["NOTE: your email was in my spam folder, not the inbox. It was accepted because the sender address "
+                      "matched exactly. Please mark it 'not spam' so later changes arrive normally.", ""]
+        if changes:
+            lines += ["Got it. Here is what changed:"] + [f"  - {x}" for x in directives.explain(changes, before, after)]
+            lines += ["", "It takes effect at the next scan (about every 15 minutes while the market is open)."]
+        else:
+            lines += ["I did not find a rule to change in this email, so nothing changed."]
         if notes:
-            lines += ["I could not turn these into a rule and have NOT acted on them:"] + [f"  - {n}" for n in notes]
-        lines += ["", f"Effective rules now: {json.dumps(self.conditions())}"]
+            lines += ["", "I could not turn these into a rule and did NOT act on them:"] + [f"  - {n}" for n in notes]
+        if notes or not changes:
+            lines += ["", "Wording that works, for example: " + "; ".join(f"'{x}'" for x in directives.EXAMPLES) + "."]
+        lines += ["", "Rules now in force:"] + [f"  - {x}" for x in directives.rules_in_force(after)]
         self.mail.send(config.report_to(), "Re: " + (m["subject"] or "pilot conditions"), "\n".join(lines),
                        in_reply_to=m["message_id"])
 

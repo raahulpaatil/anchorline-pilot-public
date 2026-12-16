@@ -57,6 +57,11 @@ function road(d) {
    <div class="key"><span><i class="d"></i>Finished ${done.length}</span><span><i class="o"></i>Open ${live.length}</span><span><i></i>To go ${Math.max(0, t - done.length)}</span></div>`;
 }
 
+const LAB = {trading_enabled: "New trades", cash_floor_pct: "Cash kept in reserve", max_position_pct: "Largest single stock", target_position_pct: "Size of each trade",
+  stop_loss_pct: "Stop-loss", take_profit_pct: "Take-profit", max_hold_trading_days: "Longest hold", max_new_entries_per_day: "New trades per day",
+  blocked_symbols_add: "Never trade", blocked_symbols: "Never trade", min_price: "Lowest share price"};
+const lv = (k, v) => k === "trading_enabled" ? (v ? "on" : "paused") : Array.isArray(v) ? v.join(", ") : k === "max_hold_trading_days" ? `${v} trading day${v === 1 ? "" : "s"}` : k === "min_price" ? "$" + v : k.endsWith("_pct") ? v + "%" : v;
+const plainChanges = json => { try { const o = JSON.parse(json); const r = Object.entries(o).map(([k, v]) => `${LAB[k] || k}: ${lv(k, v)}`); return r.length ? r.join(" · ") : "No rule recognised"; } catch (e) { return esc(json); } };
 const CAP = 7;
 function capped(rows, render, cols) {
   const body = rows.map((r, i) => render(r, i >= CAP)).join("");
@@ -106,7 +111,7 @@ function karthik(d) {
        <div class="scroll"><table class="cards"><thead><tr><th>Source</th><th>Status</th><th class="r">Trust</th><th>Basis</th></tr></thead><tbody>${src.body}</tbody></table></div>${src.more}
        <p class="note">Trust falls when a source's news leads to a losing trade; a source whose trust falls too far is dropped.</p></div>
       <div class="stack"><div class="card"><div class="head"><h2>Changes to the conditions</h2><span>from Karthik's emails</span></div>
-       ${d.directives.length ? `<ul class="list">${d.directives.map(x => `<li><div><b>${esc(x.subject || "Email")}</b><span class="s">${ago(x.at)} · from ${esc(x.from_addr)}</span><code>${esc(x.changes)}</code>${x.note !== "[]" ? `<span class="s down">Not understood: ${esc(x.note)}</span>` : ""}</div></li>`).join("")}</ul>` : `<div class="empty">None received yet.</div>`}
+       ${d.directives.length ? `<ul class="list">${d.directives.map(x => `<li><div><b>${esc(x.subject || "Email")}</b><span class="s">${ago(x.at)} · from ${esc(x.from_addr)}</span><span class="s" style="color:var(--text)">${esc(plainChanges(x.changes))}</span>${x.note !== "[]" ? `<span class="s down">Not understood, not acted on: ${esc((() => { try { return JSON.parse(x.note).join("; "); } catch (e) { return x.note; } })())}</span>` : ""}</div></li>`).join("")}</ul>` : `<div class="empty">None received yet.</div>`}
        <h2 style="margin:16px 0 4px">Rules in force</h2>
        <div class="kv"><span>Largest stock</span><b class="num">${c.max_position_pct}%</b></div><div class="kv"><span>Hold at most</span><b class="num">${c.max_hold_trading_days} trading days</b></div>
        <div class="kv"><span>Cash floor</span><b class="num">${c.cash_floor_pct}%</b></div><div class="kv"><span>Trading</span><b>${c.trading_enabled ? "on" : "paused"}</b></div>

@@ -98,9 +98,9 @@ def build(pilot, now):
     if ds:
         L.append("CONDITION CHANGES IN FORCE (from your emails):")
         for d in ds:
-            L.append(f"  - {d['at'][:16]}Z '{d['subject']}': {d['changes']}" +
-                     (f"  | not understood, not acted on: {d['note']}" if d["note"] != "[]" else ""))
-        L.append(f"  Effective rules: {json.dumps(cond)}")
+            L.append(f"  - {d['at'][:16]}Z '{d['subject']}': " + "; ".join(directives.human(json.loads(d['changes'])) or ["no rule recognised"]) +
+                     (f"  | not understood, not acted on: {'; '.join(json.loads(d['note']))}" if d["note"] != "[]" else ""))
+        L.append("  Rules now in force: " + "; ".join(directives.rules_in_force(cond)))
         L.append("")
     L.append(f"Cost of running the system on {prev_day}: ${cost['total_usd']:.4f} "
              f"({cost['runs']} runs, {cost['api_calls']} API calls, {cost['seconds']}s compute).")
@@ -265,11 +265,11 @@ def build_html(pilot, now):
     ds = db.q("SELECT d.at,d.changes,d.note,e.subject FROM directives d LEFT JOIN emails e ON e.message_id=d.email_id ORDER BY d.id")
     if ds:
         d_html = _table(["When (UTC)", "Instruction", "Applied"],
-                        [[_e(d["at"][:16]), _e(d["subject"] or ""), f'<code style="font-size:12px">{_e(d["changes"])}</code>' +
-                          (f'<div style="color:{BAD};font-size:12px">Not understood, not acted on: {_e(d["note"])}</div>'
+                        [[_e(d["at"][:16]), _e(d["subject"] or ""), "<br>".join(_e(x) for x in directives.human(json.loads(d["changes"])) or ["No rule recognised"]) +
+                          (f'<div style="color:{BAD};font-size:12px">Not understood, not acted on: {_e("; ".join(json.loads(d["note"])))}</div>'
                            if d["note"] != "[]" else "")] for d in ds])
         rows.append(_section("Condition changes in force", d_html,
-                             f"Effective rules: <code>{_e(json.dumps(cond))}</code>"))
+                             "Rules now in force: " + _e("; ".join(directives.rules_in_force(cond)))))
 
     cost = c["cost"]
     rows.append(f'<tr><td style="padding:22px 28px 0"><div style="font-size:12px;color:{MUTED};border-top:1px solid {LINE};'
