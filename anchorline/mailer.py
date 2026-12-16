@@ -60,9 +60,11 @@ class Mailbox:
         finally:
             imap.logout()
 
-    def send(self, to, subject, body, html=None, in_reply_to=None):
+    def send(self, to, subject, body, html=None, in_reply_to=None, cc=None):
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = self.s["address"], to, subject
+        if cc:                                  # one message with a Cc, never two sends: the report reads as one report
+            m["Cc"] = cc
         m["Date"], m["Message-ID"] = formatdate(localtime=False), make_msgid(domain="anchorline.local")
         if in_reply_to:
             m["In-Reply-To"] = in_reply_to
@@ -154,10 +156,10 @@ class FakeMailbox:
     def __init__(self):
         self.outbox, self.inbox, self.n = [], [], 0
 
-    def send(self, to, subject, body, html=None, in_reply_to=None):
+    def send(self, to, subject, body, html=None, in_reply_to=None, cc=None):
         self.n += 1
         mid = f"<fake-{self.n}@anchorline.local>"
-        self.outbox.append({"to": to, "subject": subject, "body": body, "html": html, "message_id": mid})
+        self.outbox.append({"to": to, "subject": subject, "body": body, "html": html, "message_id": mid, "cc": cc})
         return mid
 
     def deliver(self, from_header, subject, body, auth="", message_id=None, folder="INBOX"):
