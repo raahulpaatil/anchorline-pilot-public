@@ -133,7 +133,9 @@ def build(pilot, now):
 
 
 DASHBOARD_URL = "https://anchorline-pilot-public.vercel.app/"
-NAVY, INK, MUTED, LINE, PAGE = "#0b1f3a", "#1f2937", "#6b7280", "#e5e7eb", "#f3f4f6"
+NAVY, INK, MUTED, LINE, PAGE = "#191919", "#191919", "#666464", "#e4e2e2", "#f4f3f3"   # NAVY = ink; PAGE = panel tone
+ACCENT = "#5b4bb7"
+SERIF = "Georgia,'Times New Roman',serif"
 GOOD, BAD = "#166534", "#991b1b"
 FONT = "-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif"
 
@@ -146,7 +148,7 @@ def _link(url, label):
     u = str(url or "")
     if not u.startswith(("http://", "https://")):
         return _e(label)
-    return f'<a href="{_e(u)}" style="color:#1d4ed8;text-decoration:underline">{_e(label)}</a>'
+    return f'<a href="{_e(u)}" style="color:#352a7d;text-decoration:underline">{_e(label)}</a>'
 
 
 def _money(v, signed=False):
@@ -173,14 +175,14 @@ def _table(head, rows, widths=None):
     body = ""
     for r in rows:
         body += "<tr>" + "".join(f'<td valign="top" style="font-size:13px;color:{INK};padding:8px 8px 8px 0;'
-                                 f'border-bottom:1px solid {PAGE}">{cell}</td>' for cell in r) + "</tr>"
+                                 f'border-bottom:1px solid {LINE}">{cell}</td>' for cell in r) + "</tr>"
     return f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse"><tr>{th}</tr>{body}</table>'
 
 
 def _kpi(label, value, sub=""):
     return (f'<td width="50%" valign="top" style="padding:0 6px 8px 0"><div style="background:{PAGE};border-radius:8px;padding:12px 12px">'
             f'<div style="font-size:12px;color:{MUTED}">{_e(label)}</div>'
-            f'<div style="font-size:20px;font-weight:700;color:{NAVY};margin-top:2px">{value}</div>'
+            f'<div style="font-family:{SERIF};font-size:24px;font-weight:400;color:{NAVY};margin-top:2px">{value}</div>'
             f'<div style="font-size:12px;color:{MUTED};margin-top:2px">{sub}</div></div></td>')
 
 
@@ -199,16 +201,16 @@ def build_html(pilot, now):
     rows = []
 
     if c["late"]:
-        rows.append(f'<tr><td style="padding:14px 28px 0"><div style="background:#fef3c7;color:#92400e;border-radius:6px;'
+        rows.append(f'<tr><td style="padding:14px 28px 0"><div style="background:#f4f3f3;color:#191919;border-radius:6px;'
                     f'padding:10px 12px;font-size:13px"><b>Late report.</b> This went out after the 09:30 ET open '
                     f'(the system started late).</div></td></tr>')
 
     if pct <= 0:
         bar = f'<td height="6" style="background:{LINE};border-radius:3px"></td>'
     elif pct >= 100:
-        bar = f'<td height="6" style="background:{NAVY};border-radius:3px"></td>'
+        bar = f'<td height="6" style="background:{ACCENT};border-radius:3px"></td>'
     else:
-        bar = (f'<td height="6" width="{pct}%" style="background:{NAVY};border-radius:3px"></td>'
+        bar = (f'<td height="6" width="{pct}%" style="background:{ACCENT};border-radius:3px"></td>'
                f'<td height="6" width="{100 - pct}%" style="background:{LINE};border-radius:3px"></td>')
     rows.append(f'<tr><td style="padding:20px 28px 0"><div style="font-size:17px;line-height:1.45;font-weight:600;color:{INK}">'
                 f'{_e(headline(c))}</div></td></tr>')
@@ -299,11 +301,11 @@ def build_html(pilot, now):
                 f'padding-top:12px">Cost of running the system on {_e(c["prev_day"])}: <b>${cost["total_usd"]:.4f}</b> '
                 f'({cost["runs"]} runs, {cost["api_calls"]} API calls, {cost["seconds"]}s compute).</div></td></tr>')
 
-    header = (f'<tr><td style="background:{NAVY};padding:22px 28px;border-radius:10px 10px 0 0">'
-              f'<div style="font-size:13px;color:#93c5fd;font-weight:700">'
+    header = (f'<tr><td style="padding:26px 28px 18px;border-bottom:1px solid {LINE}">'
+              f'<div style="font-size:13px;color:{MUTED};font-weight:600">'
               f'Anchorline Capital &middot; Pilot report</div>'
-              f'<div style="font-size:22px;font-weight:700;color:#ffffff;margin-top:4px">{day:%A %d %B %Y}</div>'
-              f'<div style="font-size:13px;color:#cbd5e1;margin-top:4px">US session opens {opens_at:%H:%M} IST (09:30 ET). '
+              f'<div style="font-family:{SERIF};font-size:30px;line-height:36px;font-weight:400;color:{INK};margin-top:6px">{day:%A %d %B %Y}</div>'
+              f'<div style="font-size:13px;color:{MUTED};margin-top:6px">US session opens {opens_at:%H:%M} IST (09:30 ET). '
               f'Paper trading account.</div></td></tr>')
     footer = (f'<tr><td style="padding:22px 28px 26px"><div style="font-size:12px;color:{MUTED};line-height:1.5">'
               f'Live dashboard: {_link(DASHBOARD_URL, DASHBOARD_URL)}<br>'
@@ -311,11 +313,11 @@ def build_html(pilot, now):
     pre = f"{headline(c)} {done_n} of {target} trades done."
     return (f'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta name="color-scheme" content="light"><title>Anchorline pilot report</title></head>'
-            f'<body style="margin:0;padding:0;background:{PAGE};font-family:{FONT};color:{INK}">'
+            f'<body style="margin:0;padding:0;background:#ffffff;font-family:{FONT};color:{INK}">'
             f'<div style="display:none;max-height:0;overflow:hidden;opacity:0">{_e(pre)}</div>'
-            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:{PAGE}"><tr>'
+            f'<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#ffffff"><tr>'
             f'<td align="center" style="padding:24px 12px"><table role="presentation" width="640" cellpadding="0" cellspacing="0" '
-            f'style="width:100%;max-width:640px;background:#ffffff;border-radius:10px;border:1px solid {LINE}">'
+            f'style="width:100%;max-width:640px;background:#ffffff;border-radius:10px;border:1px solid {LINE};background:#ffffff">'
             f'{header}{"".join(rows)}{footer}</table></td></tr></table></body></html>')
 
 

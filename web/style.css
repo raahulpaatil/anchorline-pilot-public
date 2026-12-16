@@ -1,16 +1,17 @@
 /* Anchorline dashboard: "achromatic ledger" (ink chrome, one blue on the portfolio line and the finished-trade slots).
    Grid arithmetic: column 1160 = 24 + 1112 + 24; rail 384 + gap 12 + main 716 = 1112. One gap everywhere (12px). */
 :root{
-  --ground:#f2f4f7; --surface:#fff; --raised:#eef0f3; --border:#e6e6e6; --rule:#f0f0f0; --control:#d4d4d4;
-  --text:#0a0a0a; --muted:#5f6368; --faint:#6b6b6b; --accent:#141414;
+  --ground:#fff; --surface:#f4f3f3; --raised:#fff; --border:#f4f3f3; --rule:#e4e2e2; --control:#cfcdcd;
+  --text:#191919; --muted:#555353; --faint:#666464; --accent:#191919;
   --positive:#247b50; --negative:#c4242a; --warning:#92400e;
-  --hue:#1d5fbf;
-  --chart-1:#1d5fbf; --chart-2:#8a8a8a; --chart-3:#1d5fbf; --chart-muted:#c9c9c9; --chart-mark:#0a0a0a;
-  --grid:#e5e5e5; --axis-ink:#5f6368; --ink:#0a0a0a; --chart-span:.06;
+  --hue:#5b4bb7;
+  --chart-1:#5b4bb7; --chart-2:#8a8a8a; --chart-3:#5b4bb7; --chart-muted:#cfcdcd; --chart-mark:#191919;
+  --grid:#e4e2e2; --axis-ink:#555353; --ink:#191919; --chart-span:.06;
   --pill-positive-bg:#dcfae5; --pill-positive-ink:#04250e; --pill-negative-bg:#ffedea; --pill-negative-ink:#831c1e;
-  --pill-neutral-bg:#eeeeee; --pill-neutral-ink:#3d3d3d; --pill-hue-bg:#e8effa; --pill-hue-ink:#123f82;
+  --pill-neutral-bg:#e6e4e4; --pill-neutral-ink:#3d3d3d; --pill-hue-bg:#ece9f8; --pill-hue-ink:#352a7d;
   --radius-card:8px; --radius-control:6px; --gap:12px; --pad:24px;
-  --font:"Geist",Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Newsreader,"Iowan Old Style",Georgia,"Times New Roman",serif;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
@@ -34,10 +35,10 @@ a{color:inherit} button{font:inherit;color:inherit}
 
 /* title row */
 .title{display:flex;justify-content:space-between;align-items:flex-end;gap:var(--gap);margin:20px 0 16px;flex-wrap:wrap}
-h1{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em;margin:0}
+h1{font-family:var(--serif);font-size:32px;line-height:38px;font-weight:400;letter-spacing:-.02em;margin:0}
 .title p{margin:4px 0 0;color:var(--muted);font-size:15px;line-height:22px;max-width:70ch}
 .stamp{color:var(--faint);font-size:13px;text-align:right}
-.notice{background:#fffbeb;border:1px solid #fde68a;color:var(--warning);border-radius:var(--radius-control);padding:8px 12px;font-size:12px;margin-bottom:var(--gap)}
+.notice{background:#fff;border:1px solid #cfcdcd;color:var(--warning);border-radius:var(--radius-control);padding:8px 12px;font-size:12px;margin-bottom:var(--gap)}
 
 /* kpi strip: one container split by 1px dividers */
 .strip{display:grid;grid-template-columns:repeat(var(--n,4),1fr);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-card);margin-bottom:var(--gap)}
@@ -45,7 +46,7 @@ h1{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em;margin:
 .cell:first-child{border-left:0}
 .cell .l{color:var(--muted);font-size:13px}
 .cell .v{font-size:22px;line-height:30px;font-weight:500;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
-.cell.lead .v{font-size:30px;line-height:36px;font-weight:700}
+.cell.lead .v{font-family:var(--serif);font-size:36px;line-height:40px;font-weight:400}
 .cell .n{color:var(--faint);font-size:13px;margin-top:2px}
 .sub{color:var(--faint);font-weight:400;font-size:14px}
 .up{color:var(--positive)} .down{color:var(--negative)} .flat{color:var(--faint)}
@@ -108,7 +109,7 @@ a.news{text-decoration:none;border-bottom:1px solid var(--control)} a.news:hover
 .kv:first-of-type{border-top:0}
 .kv span:first-child{color:var(--muted)}
 code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
-.big{font-size:24px;line-height:30px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big{font-family:var(--serif);font-size:30px;line-height:36px;font-weight:400;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
 
 /* charts (charts.js) */
 .chart{position:relative}
@@ -128,7 +129,7 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
   .views a{padding:0 8px;font-size:13px}
   .title{margin-top:12px}
   .cell{padding:12px 14px}
-  .cell.lead .v{font-size:26px;line-height:32px}
+  .cell.lead .v{font-size:30px;line-height:36px}
 }
 /* phone: tables become two-line rows, so a trade's reason and news link stay readable */
 @media (max-width:640px){
@@ -160,5 +161,6 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px}
   table.cards .x-why{grid-column:1/-1;grid-row:2;color:var(--muted);font-size:13px}
   table.cards .x-news{grid-column:1/-1;grid-row:3}
   .stamp{text-align:left}
+  h1{font-size:26px;line-height:32px}
 }
 @media (prefers-contrast:more){.card,.strip{border-color:#000}.muted,.note,.stamp{color:#222}}
