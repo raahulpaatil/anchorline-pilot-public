@@ -112,3 +112,12 @@ class CrossCheck(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Acquirer(unittest.TestCase):
+    def test_buyer_is_not_scored_as_a_takeover_target(self):
+        from anchorline.signals import score_text
+        self.assertEqual(score_text("AppLovin to acquire Criteo for $1.5B in all-cash deal")[1], [])
+        self.assertEqual(score_text("AppLovin makes $1.5B all-cash offer for Criteo")[1], [])
+        self.assertIn("takeover target (+0.65)",
+                      score_text("Criteo to be acquired by AppLovin in all-cash transaction")[1])

@@ -98,12 +98,20 @@ class TickerResolver:
         return self.by_name.get(nm)
 
 
+ACQUIRER = re.compile(r"\b(?:to acquire|acquires|acquiring|agrees? to (?:acquire|buy)|to buy|makes? (?:an? )?(?:\$[\d.,]+ ?\w* )?"
+                      r"(?:takeover )?(?:offer|bid) for|to take private|completes? (?:its )?acquisition of)\b", re.I)
+TARGET = re.compile(r"to be (?:acquired|bought|taken private)|acquired by|agrees? to be|buyout of (?:the )?company|"
+                    r"merger agreement with", re.I)
+BUYER_BLIND = {"takeover target", "cash buyout"}      # good news for the company being bought, not the buyer
+
+
 def score_text(text):
     """Return (raw_score in [-1,1], [labels]) from the lexicon."""
     raw, labels = 0.0, []
     seen = set()
+    buyer = bool(ACQUIRER.search(text)) and not TARGET.search(text)
     for rx, w, lab in COMPILED:
-        if lab in seen:
+        if lab in seen or (buyer and lab in BUYER_BLIND):
             continue
         if rx.search(text):
             raw += w
