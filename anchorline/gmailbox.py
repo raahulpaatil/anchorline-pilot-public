@@ -107,9 +107,11 @@ class GmailMailbox:
         """Refresh a token and read the profile. Sends nothing, changes nothing."""
         return {"spam_folder": "SPAM (Gmail label, read through includeSpamTrash)", "address": self.address()}
 
-    def send(self, to, subject, body, html=None, in_reply_to=None):
+    def send(self, to, subject, body, html=None, in_reply_to=None, cc=None):
         m = EmailMessage()
         m["From"], m["To"], m["Subject"] = self.address(), to, subject
+        if cc:                                  # one message with a Cc, never two sends: the report reads as one report
+            m["Cc"] = cc
         m["Date"], m["Message-ID"] = formatdate(localtime=False), make_msgid(domain="anchorline.local")
         if in_reply_to:
             m["In-Reply-To"] = in_reply_to
