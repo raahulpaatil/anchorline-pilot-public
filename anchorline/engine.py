@@ -10,7 +10,7 @@ from .db import now_iso
 from .signals import TickerResolver, assess, assess_body, sec_doc_url, worth_opening
 
 MAX_ITEM_AGE = timedelta(hours=24)
-OPEN_BUDGET = 60         # article bodies opened per scan (keeps runs short and polite to SEC)
+OPEN_BUDGET = 90         # article bodies opened per scan (keeps runs short and polite to SEC)
 
 
 def size_entry(equity, settled_cash, held_value, pending_buys, cond):

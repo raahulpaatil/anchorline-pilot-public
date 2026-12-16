@@ -41,11 +41,27 @@ CANDIDATES = [
      "https://www.prnewswire.com/rss/consumer-products-retail-latest-news/consumer-products-retail-latest-news-list.rss"),
     ("prn_telecom", "PR Newswire: telecommunications", "pr",
      "https://www.prnewswire.com/rss/telecommunications-latest-news/telecommunications-latest-news-list.rss"),
+    ("prn_pharma", "PR Newswire: pharmaceuticals", "pr",
+     "https://www.prnewswire.com/rss/health-latest-news/medical-pharmaceuticals-list.rss"),
+    ("prn_devices", "PR Newswire: medical devices", "pr",
+     "https://www.prnewswire.com/rss/health-latest-news/medical-equipment-list.rss"),
+    ("prn_software", "PR Newswire: software", "pr",
+     "https://www.prnewswire.com/rss/technology-latest-news/computer-software-list.rss"),
+    ("prn_oil", "PR Newswire: oil and gas", "pr",
+     "https://www.prnewswire.com/rss/energy-latest-news/oil-energy-list.rss"),
+    ("prn_utilities", "PR Newswire: utilities", "pr",
+     "https://www.prnewswire.com/rss/energy-latest-news/utilities-list.rss"),
+    ("prn_banking", "PR Newswire: banking", "pr",
+     "https://www.prnewswire.com/rss/financial-services-latest-news/banking-financial-services-list.rss"),
+    ("prn_aero", "PR Newswire: aerospace and defense", "pr",
+     "https://www.prnewswire.com/rss/heavy-industry-manufacturing-latest-news/aerospace-defense-list.rss"),
+    ("prn_analyst", "PR Newswire: analyst recommendations", "pr",
+     "https://www.prnewswire.com/rss/financial-services-latest-news/analyst-recommendations-list.rss"),
 ]
 # Probed on 2026-12-16 and rejected, so they are not in the pool: Business Wire and GlobeNewswire feeds
 # (empty / HTTP 403), MarketWatch and CNBC (no company tickers), MarketBeat and Benzinga (article links
 # return HTTP 403 logged out, so the evidence link would not open).
-MAX_FOLLOWED = 12
+MAX_FOLLOWED = 24
 REPROBE_AFTER = timedelta(minutes=60)   # a source dropped for being unreachable/empty is retried hourly
 DROP_TRUST_BELOW = 0.35
 DROP_MIN_TRADES = 4

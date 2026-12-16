@@ -1,3 +1,6 @@
+**Live dashboard:** https://anchorline-pilot-public.vercel.app/ (views: `/karthik`, `/family`, `/anand`)
+**Repository:** https://github.com/raahulpaatil/anchorline-pilot-public
+
 # Anchorline Capital: news-driven paper pilot
 
 An autonomous system that reads public news and SEC filings, trades US stocks in an Alpaca **paper** account,

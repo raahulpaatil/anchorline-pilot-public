@@ -11,12 +11,12 @@ import sys
 from datetime import datetime, timezone
 
 from . import config, export, scheduler, store
-from .broker import AlpacaPaper
+from .broker import AlpacaPaper, BrokerError
 from .engine import Pilot
-from .mailer import Mailbox
+from .mailer import Mailbox, open_mailbox
 from .net import Http
 
-REQUIRED = ["ALPACA_KEY_ID", "ALPACA_SECRET_KEY", "MAIL_ADDRESS", "MAIL_PASSWORD"]
+REQUIRED = ["ALPACA_KEY_ID", "ALPACA_SECRET_KEY"]      # mail is optional: trading never waits on the mailbox
 
 
 def missing_config():
@@ -24,22 +24,45 @@ def missing_config():
     return [k for k in REQUIRED if not os.environ.get(k)]       # names only, never values
 
 
+def _fail(msg):
+    print(f"::error::{msg}")            # GitHub shows this as a red annotation on the run
+    print("FAILED: " + msg)
+
+
 def tick(now=None):
     gone = missing_config()
     if gone:
-        print("cannot run: these environment variables / Actions secrets are not set: " + ", ".join(gone))
+        _fail("secrets not set (names only): " + ", ".join(gone) + ". Add them under Settings > Secrets and variables > Actions.")
         return 2
     now = now or datetime.now(timezone.utc)
     db = store.load()
+    failed = []
     try:
-        pilot = Pilot(db, AlpacaPaper(), Http(), Mailbox())     # AlpacaPaper refuses anything but the paper host
+        broker = AlpacaPaper()                                   # refuses anything but the paper host
+        try:
+            acct = broker.account()                              # preflight: proves the key pair works before any job
+        except BrokerError as e:
+            _fail(f"ALPACA AUTH/CONNECTION FAILED on the paper account: {e}. Check ALPACA_KEY_ID and ALPACA_SECRET_KEY "
+                  "are a paper pair (not live) and have no stray spaces.")
+            return 3
+        print(f"alpaca paper ok: status={acct['status']} equity={acct['equity']:.2f} settled_cash={acct['settled_cash']:.2f}")
+        mailbox = open_mailbox()
+        if not mailbox.enabled:
+            print("::warning::MAIL_ADDRESS / MAIL_PASSWORD not set: no evening report will be sent and Karthik's emails "
+                  "cannot be read until they are. Scanning and trading continue.")
+            print("WARNING: mailbox not configured; report and mail poll skipped, trading continues")
+        pilot = Pilot(db, broker, Http(), mailbox)
         pilot.checkpoint = lambda: store.save(db)
+        before = (db.one("SELECT COALESCE(MAX(id),0) m FROM runs") or {"m": 0})["m"]
         scheduler.tick(pilot, now)
+        failed = db.q("SELECT job,note FROM runs WHERE id>? AND ok=0", (before,))
     finally:
         store.save(db)
         export.write(db, store.state_dir(), now)
-    print("tick done", now.isoformat(timespec="seconds"))
-    return 0
+    for r in failed:
+        _fail(f"job '{r['job']}' failed: {r['note']}")
+    print("tick done", now.isoformat(timespec="seconds"), "jobs failed:", len(failed))
+    return 1 if failed else 0
 
 
 def main(argv):
@@ -58,8 +81,12 @@ def main(argv):
         print("price data ok, AAPL last:", b.last_price("AAPL"))
         liq = b.liquidity("AAPL")
         print("volume data ok, feed:", liq["feed"], "days:", liq["days"])
-        info = Mailbox().verify()
-        print("mailbox: SMTP and IMAP login ok (nothing sent); spam folder:", (info or {}).get("spam_folder"))
+        mb = open_mailbox()
+        if mb.enabled:
+            info = mb.verify()
+            print("mailbox: SMTP and IMAP login ok (nothing sent); spam folder:", (info or {}).get("spam_folder"))
+        else:
+            print("mailbox: not configured (optional): reports and email directives are off")
         return 0
     print(__doc__)
     return 2

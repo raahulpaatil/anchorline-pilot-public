@@ -18,7 +18,9 @@ def tick(p, now=None):
     now = now or datetime.now(timezone.utc)
     et = now.astimezone(cal.ET)
     day, t = et.date(), et.time()
-    p.run_job("mail", day, p.poll_mail)
+    mail_on = getattr(p.mail, "enabled", True)
+    if mail_on:
+        p.run_job("mail", day, p.poll_mail)
     if not (cal.is_trading_day(day) and p.in_window(day)):
         return
     d = day.isoformat()
@@ -33,7 +35,7 @@ def tick(p, now=None):
 
     # The report is due before the 09:30 ET open (= 20:00 IST). It goes out on the first tick after REPORT_FROM,
     # quiet days included.
-    if t >= REPORT_FROM and now < close and not p.db.job_done(d, "report"):
+    if mail_on and t >= REPORT_FROM and now < close and not p.db.job_done(d, "report"):
         if p.run_job("report", day, lambda: report.send(p, now)):
             p.db.mark_job(d, "report")          # only once it really went out; a failed send is retried next tick
 

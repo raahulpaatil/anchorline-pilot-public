@@ -105,7 +105,7 @@ function karthik(d) {
   <div class="grid cols" style="margin-bottom:16px">
    <div class="card reveal" style="--i:4"><h2>Portfolio value</h2>${line(d.curve, "equity", "Portfolio value")}</div>
    <div class="card reveal" style="--i:5"><h2>Daily cost of running the system</h2>${bars(d.costs, "total_usd", v => usd(v, 3), "Daily running cost in US dollars")}
-    <p class="note">Hosting plus compute, from ${d.costs.reduce((a, c) => a + c.runs, 0)} recorded runs. Total so far ${usd(tot, 3)}.</p></div>
+    <p class="note">Runner time at GitHub's list price ($0.008/min; free on a public repo), hosting $0, no AI model calls, from ${d.costs.reduce((a, c) => a + c.runs, 0)} recorded runs. Total so far ${usd(tot, 3)}.</p></div>
   </div>
   <div class="card reveal" style="--i:6;margin-bottom:16px"><h2>Trades <span class="muted" style="font-weight:450">· select a row for the full reason</span></h2>
    <div class="scroll"><table><thead><tr><th>#<th>Stock<th>Buy<th>Sell<th>Result<th>News behind it</thead><tbody>${tradeRows(d.trades)}</tbody></table></div></div>

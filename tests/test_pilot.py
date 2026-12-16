@@ -204,7 +204,10 @@ class Reports(unittest.TestCase):
         scheduler.tick(p, NOW)
         c = p.daily_cost("2026-12-16")
         self.assertGreater(c["runs"], 0)
-        self.assertGreater(c["total_usd"], 0)
+        # cost is derived from the stored run durations, not from a made-up constant
+        secs = db.one("SELECT SUM(duration_s) s FROM runs WHERE day='2026-12-16'")["s"]
+        self.assertAlmostEqual(c["compute_usd"], secs * config.COST["compute_usd_per_second"], places=4)
+        self.assertEqual(c["hosting_usd"], 0.0)
 
 
 class SourceSelection(unittest.TestCase):

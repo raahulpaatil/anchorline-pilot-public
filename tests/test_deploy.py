@@ -109,12 +109,31 @@ class Tick(unittest.TestCase):
     def test_missing_secrets_are_named_not_valued(self):
         saved = {k: os.environ.pop(k, None) for k in cli.REQUIRED}
         try:
-            self.assertEqual(cli.missing_config(), cli.REQUIRED)
+            self.assertEqual(cli.missing_config(), ["ALPACA_KEY_ID", "ALPACA_SECRET_KEY"])
             self.assertEqual(cli.tick(NOW), 2)
         finally:
             for k, v in saved.items():
                 if v is not None:
                     os.environ[k] = v
+
+
+class NoMail(unittest.TestCase):
+    def test_trading_continues_without_a_mailbox(self):
+        from anchorline.mailer import NoMailbox
+        p, db, b, _ = make(HOT)
+        p.mail = NoMailbox()
+        scheduler.tick(p, NOW)
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM trades")["c"], 1)      # still scanned and traded
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM reports")["c"], 0)     # report skipped
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM runs WHERE ok=0")["c"], 0)   # and nothing counted as a failure
+
+    def test_mailbox_arriving_later_needs_no_code_change(self):
+        from anchorline.mailer import FakeMailbox, NoMailbox
+        p, db, b, _ = make(HOT)
+        p.mail = NoMailbox(); scheduler.tick(p, NOW)
+        p.mail = FakeMailbox(); scheduler.tick(p, NOW)
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM reports")["c"], 1)
+        self.assertEqual(db.one("SELECT COUNT(*) c FROM trades")["c"], 1)
 
 
 if __name__ == "__main__":

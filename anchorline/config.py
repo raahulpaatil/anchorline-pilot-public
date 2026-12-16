@@ -67,10 +67,12 @@ def liquidity_rule_text():
 BROKER_CEILINGS ={"max_position_pct": 10.0, "max_hold_trading_days": 3}
 TARGET_COMPLETED_TRADES = 20
 
-# Cost model: real run records are multiplied by these rates (all configurable).
+# Cost model: every run record stores its real duration; these rates turn it into dollars (all configurable).
+# Compute is priced at GitHub's published list rate for a Linux runner, $0.008/min (it is free on a public repo, so
+# this is the honest "what it would cost" figure). Hosting is $0: Actions and Vercel's free tier. No LLM is called.
 COST = {
-    "hosting_usd_per_day": float(os.environ.get("HOSTING_USD_PER_DAY", "0.17")),
-    "compute_usd_per_second": float(os.environ.get("COMPUTE_USD_PER_SEC", "0.00002")),
+    "hosting_usd_per_day": float(os.environ.get("HOSTING_USD_PER_DAY", "0")),
+    "compute_usd_per_second": float(os.environ.get("COMPUTE_USD_PER_SEC", str(0.008 / 60))),
     "usd_per_1k_llm_tokens": float(os.environ.get("USD_PER_1K_LLM_TOKENS", "0.006")),
 }
 

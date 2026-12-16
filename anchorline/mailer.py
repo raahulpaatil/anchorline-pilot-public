@@ -41,6 +41,8 @@ def find_spam_folder(imap):
 
 
 class Mailbox:
+    enabled = True
+
     def __init__(self, settings=None):
         self.s = settings or config.mail_settings()
         if not self.s["address"] or not self.s["password"]:
@@ -115,7 +117,34 @@ class Mailbox:
         return out, state
 
 
+class NoMailbox:
+    """Stands in when MAIL_ADDRESS / MAIL_PASSWORD are not set. Trading does not depend on the mailbox:
+    the scheduler skips the report and the mail poll (with a warning) and still scans and trades."""
+    enabled = False
+
+    def __init__(self, reason="MAIL_ADDRESS / MAIL_PASSWORD not set"):
+        self.reason = reason
+
+    def fetch_new(self, state):
+        return [], state
+
+    def send(self, *a, **k):
+        raise RuntimeError("mailbox not configured: " + self.reason)
+
+    def verify(self):
+        raise RuntimeError("mailbox not configured: " + self.reason)
+
+
+def open_mailbox():
+    s = config.mail_settings()
+    if not s["address"] or not s["password"]:
+        return NoMailbox()
+    return Mailbox(s)
+
+
 class FakeMailbox:
+    enabled = True
+
     def __init__(self):
         self.outbox, self.inbox, self.n = [], [], 0
 
