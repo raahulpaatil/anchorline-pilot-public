@@ -127,7 +127,16 @@ def quiet_reasons(pilot, now, cond, plan):
 def send(pilot, now):
     day = now.astimezone(cal.ET).date()
     subject, body, quiet = build(pilot, now)
-    pilot.mail.send(config.report_to(), subject, body)
+    to, cc = config.report_to(), config.report_cc()
+    try:
+        pilot.mail.send(to, subject, body, cc=cc)
+    except Exception as e:                      # a problem with the second recipient must not cost the primary delivery
+        if not cc:
+            raise
+        print(f"report: cc {cc} failed ({e}); sending to {to} alone")
+        pilot.mail.send(to, subject, body)
+        cc = None
+    print(f"report: to {to} cc {cc or 'none'}")   # the log names both recipients
     pilot.db.x("INSERT OR REPLACE INTO reports(day,sent_at,subject,body,quiet) VALUES(?,?,?,?,?)",
                (day.isoformat(), now_iso(), subject, body, int(quiet)))
     pilot.db.kv_set("last_report_at", now_iso())
