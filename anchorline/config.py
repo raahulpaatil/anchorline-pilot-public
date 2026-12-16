@@ -3,6 +3,7 @@
 Secrets come only from environment variables. Nothing here prints or stores them.
 """
 import os
+import re
 from urllib.parse import urlparse
 
 def _load_dotenv(path=".env"):
@@ -122,6 +123,13 @@ def alpaca_keys():
     return kid, sec
 
 
+def report_to():
+    """Who the evening report and the acknowledgements go to. REPORT_TO (an environment variable, never stored in the
+    repo) overrides the default squad address, so the recipient can be swapped without a code change."""
+    v = (os.environ.get("REPORT_TO") or "").strip()
+    return v if re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+", v) else CONTACT
+
+
 def mail_settings():
     return {
         "address": (os.environ.get("MAIL_ADDRESS") or "").strip() or None,   # the system's own mailbox
@@ -130,5 +138,5 @@ def mail_settings():
         "smtp_host": os.environ.get("SMTP_HOST") or "smtp.gmail.com",
         "smtp_port": int(os.environ.get("SMTP_PORT") or "465"),
         "imap_host": os.environ.get("IMAP_HOST") or "imap.gmail.com",
-        "report_to": CONTACT,
+        "report_to": report_to(),
     }

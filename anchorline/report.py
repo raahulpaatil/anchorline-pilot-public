@@ -127,7 +127,7 @@ def quiet_reasons(pilot, now, cond, plan):
 def send(pilot, now):
     day = now.astimezone(cal.ET).date()
     subject, body, quiet = build(pilot, now)
-    pilot.mail.send(config.CONTACT, subject, body)
+    pilot.mail.send(config.report_to(), subject, body)
     pilot.db.x("INSERT OR REPLACE INTO reports(day,sent_at,subject,body,quiet) VALUES(?,?,?,?,?)",
                (day.isoformat(), now_iso(), subject, body, int(quiet)))
     pilot.db.kv_set("last_report_at", now_iso())

@@ -127,7 +127,7 @@ class Pilot:
         if notes:
             lines += ["I could not turn these into a rule and have NOT acted on them:"] + [f"  - {n}" for n in notes]
         lines += ["", f"Effective rules now: {json.dumps(self.conditions())}"]
-        self.mail.send(config.CONTACT, "Re: " + (m["subject"] or "pilot conditions"), "\n".join(lines),
+        self.mail.send(config.report_to(), "Re: " + (m["subject"] or "pilot conditions"), "\n".join(lines),
                        in_reply_to=m["message_id"])
 
     # ---------- scan ----------

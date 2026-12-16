@@ -375,3 +375,28 @@ class Review(unittest.TestCase):
         ok, note = liquidity.check({"exchange": "NASDAQ"}, 100.0, liq, 5000)
         self.assertFalse(ok)
         self.assertIn("data call failed", note)
+
+
+class ReportTo(unittest.TestCase):
+    def test_recipient_comes_from_the_environment_and_falls_back_to_the_squad_address(self):
+        saved = os.environ.get("REPORT_TO")
+        try:
+            os.environ.pop("REPORT_TO", None)
+            self.assertEqual(config.report_to(), config.CONTACT)
+            os.environ["REPORT_TO"] = " someone@example.org "
+            self.assertEqual(config.report_to(), "someone@example.org")
+            os.environ["REPORT_TO"] = "not an address"
+            self.assertEqual(config.report_to(), config.CONTACT)         # junk never redirects the report
+            os.environ["REPORT_TO"] = ""
+            self.assertEqual(config.report_to(), config.CONTACT)         # blank secret = unset
+        finally:
+            os.environ.pop("REPORT_TO", None) if saved is None else os.environ.__setitem__("REPORT_TO", saved)
+
+    def test_report_is_sent_to_report_to(self):
+        os.environ["REPORT_TO"] = "tester@example.org"
+        try:
+            p, db, b, _ = make(HOT)
+            scheduler.tick(p, NOW)
+            self.assertEqual(p.mail.outbox[0]["to"], "tester@example.org")
+        finally:
+            os.environ.pop("REPORT_TO", None)

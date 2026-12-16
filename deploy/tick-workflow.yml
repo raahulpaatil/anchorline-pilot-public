@@ -34,6 +34,7 @@ jobs:
           SMTP_HOST: ${{ secrets.SMTP_HOST }}
           SMTP_PORT: ${{ secrets.SMTP_PORT }}
           IMAP_HOST: ${{ secrets.IMAP_HOST }}
+          REPORT_TO: ${{ secrets.REPORT_TO }}
         run: python -m anchorline tick
       - name: Commit state back
         if: always()                # even if a job inside the tick failed, keep what was recorded
