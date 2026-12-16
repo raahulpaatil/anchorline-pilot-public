@@ -5,23 +5,72 @@
     "at": "2026-12-16T14:40:56.149981+00:00",
     "cash": 52393.56,
     "equity": 99760.74
+   },
+   {
+    "at": "2026-12-16T15:02:23.829739+00:00",
+    "cash": 77850.57,
+    "equity": 98770.54
    }
   ],
-  "recent": [],
+  "recent": [
+   {
+    "exit_filled_at": "2026-12-16T15:02:19.032536063Z",
+    "exit_reason": "stop-loss -2.01%",
+    "pnl": -153.32,
+    "pnl_pct": -2.195,
+    "symbol": "NDSN"
+   },
+   {
+    "exit_filled_at": "2026-12-16T15:02:20.189022183Z",
+    "exit_reason": "stop-loss -3.51%",
+    "pnl": -332.03,
+    "pnl_pct": -4.753,
+    "symbol": "NGVT"
+   },
+   {
+    "exit_filled_at": "2026-12-16T15:02:18.063068971Z",
+    "exit_reason": "stop-loss -2.00%",
+    "pnl": -157.12,
+    "pnl_pct": -2.248,
+    "symbol": "GRAL"
+   },
+   {
+    "exit_filled_at": "2026-12-16T15:02:18.584011471Z",
+    "exit_reason": "stop-loss -3.22%",
+    "pnl": -231.57,
+    "pnl_pct": -3.312,
+    "symbol": "BKV"
+   },
+   {
+    "exit_filled_at": "2026-12-16T15:02:17.188119896Z",
+    "exit_reason": "stop-loss -3.58%",
+    "pnl": -280.31,
+    "pnl_pct": -4.004,
+    "symbol": "ABM"
+   }
+  ],
   "stats": {
-   "best": null,
-   "cash": 52393.56,
-   "completed": 0,
-   "equity": 99760.74,
-   "open": 8,
-   "realised_pnl": 0,
-   "return_pct": -0.2392599999999967,
+   "best": {
+    "pnl": -153.32,
+    "pnl_pct": -2.195,
+    "symbol": "NDSN"
+   },
+   "cash": 77850.57,
+   "completed": 5,
+   "equity": 98770.54,
+   "open": 3,
+   "realised_pnl": -1154.35,
+   "return_pct": -1.2294600000000044,
    "start": 100000.0,
    "target": 20,
-   "win_rate": null,
-   "worst": null
+   "win_rate": 0.0,
+   "worst": {
+    "pnl": -332.03,
+    "pnl_pct": -4.753,
+    "symbol": "NGVT"
+   }
   }
  },
  "demo": false,
- "generated_at": "2026-12-16T14:40:38.263661+00:00"
+ "generated_at": "2026-12-16T15:02:07.182803+00:00"
 }
