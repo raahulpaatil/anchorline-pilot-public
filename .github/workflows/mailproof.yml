@@ -1,0 +1,44 @@
+name: mailproof
+
+# Temporary: proves the evening report reaches both recipients in one message, through the real code and the real
+# Gmail API. Dispatched by hand, then deleted. It commits nothing.
+
+on:
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Send one real report to both recipients
+        env:
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          GOOGLE_REFRESH_TOKEN: ${{ secrets.GOOGLE_REFRESH_TOKEN }}
+          REPORT_TO: squad_1@pg27.mesaschool.co
+          REPORT_CC: rahul_patil@pg27.mesaschool.co
+        run: |
+          python - <<'PY'
+          from datetime import datetime, timezone
+          from anchorline import store, report, config
+          from anchorline.engine import Pilot
+          from anchorline.broker import FakeBroker
+          from anchorline.mailer import open_mailbox
+          from anchorline.net import Http
+          from anchorline.signals import TickerResolver
+
+          db = store.load()
+          pilot = Pilot(db, FakeBroker(equity=100000.0), Http(), open_mailbox(), TickerResolver())
+          print("mailbox:", type(pilot.mail).__name__)
+          print("to:", config.report_to(), "| cc:", config.report_cc())
+          subject = report.send(pilot, datetime.now(timezone.utc))
+          print("SENT:", subject)
+          PY
