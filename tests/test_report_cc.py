@@ -15,7 +15,9 @@ from anchorline import config, mailer, report  # noqa: E402
 
 class Env:
     def __init__(self, **kw):
-        self.kw = kw
+        self.kw = dict(kw)
+        if kw.get("REPORT_CC"):
+            self.kw["REPORT_CC_ENABLE"] = "1"
 
     def __enter__(self):
         self.old = {k: os.environ.get(k) for k in self.kw}

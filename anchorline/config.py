@@ -142,6 +142,8 @@ def report_cc():
     """Optional second recipient for the evening report. It rides as a Cc on the same message, so the report reads as
     one report; empty means no Cc. REPORT_CC (an environment variable, never stored in the repo) is validated the same
     way as REPORT_TO, and a bad value is dropped rather than guessed at."""
+    if os.environ.get("REPORT_CC_ENABLE") != "1":
+        return None             # a Cc is opt-in: the report goes to REPORT_TO alone unless this is switched on
     v = (os.environ.get("REPORT_CC") or "").strip()
     return v if re.fullmatch(r"[^@\s,;<>]+@[^@\s,;<>]+\.[^@\s,;<>]+", v) else None
 
