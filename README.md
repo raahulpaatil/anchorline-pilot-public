@@ -53,7 +53,7 @@ Python 3.10+, standard library only.
 | Names excluded | exact failing rule stored per name (`liquidity.check`, `engine.enter`) and shown on the dashboard |
 | Evening report, quiet days included | `scheduler.tick` from 08:30 ET (19:00 IST); `report.build` says what was done or why nothing was |
 | Condition changes by email | `directives`: exact sender match, inbox and spam folder, every change logged with the email behind it |
-| Dashboards | `/karthik` (all trades, reasons, daily cost from run records), `/family` (one family), `/anand` (summary) |
+| Dashboards | `/karthik` (web/karthik.html: all trades, reasons, daily cost from run records), `/family` (one family), `/anand` (summary) |
 
 News sources are public, free and keyless: SEC EDGAR 8-K and 6-K feeds and twelve PR Newswire category feeds. Business Wire
 and GlobeNewswire were probed and dropped (empty / HTTP 403); MarketBeat and Benzinga were dropped because their article

@@ -1,7 +1,7 @@
 "use strict";
 const $ = s => document.querySelector(s);
 const NAMES_OK = ["karthik", "family", "anand"];
-const view = (() => {   // /karthik (Vercel rewrite), or ?v=karthik, or #karthik: works on any static host
+const view = window.ANCHORLINE_VIEW || (() => {   // /karthik (Vercel rewrite), or ?v=karthik, or #karthik: works on any static host
   const c = [location.pathname.replace(/\//g, ""), new URLSearchParams(location.search).get("v"), location.hash.slice(1)];
   return c.find(x => NAMES_OK.includes(x)) || "karthik";
 })();
@@ -142,7 +142,7 @@ const VIEWS = {karthik, family, anand};
 const NAMES = {karthik: "Karthik", family: "Family", anand: "Mr Anand"};
 
 function chrome(inner, demo, gen) {
-  const nav = Object.keys(VIEWS).map(k => `<a href="${k}" ${k === view ? 'aria-current="page"' : ""}>${NAMES[k]}</a>`).join("");
+  const nav = Object.keys(VIEWS).map(k => `<a href="/${k}" ${k === view ? 'aria-current="page"' : ""}>${NAMES[k]}</a>`).join("");
   return `<div class="wrap"><header class="top"><div class="brand"><div class="mark"><svg viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M8 2v10M3 9c0 2.5 2.2 4 5 4s5-1.5 5-4M5.5 5h5"/></svg></div><div>Anchorline Capital<small>News-driven paper pilot · not investment advice</small></div></div>
   <nav class="seg" aria-label="Views">${nav}<span class="pill"></span></nav></header>${gen ? `<p class="muted asof">Data as of ${ago(gen)} · updated by the scheduled run, about every 15 minutes in market hours</p>` : ""}${demo ? `<div class="banner" role="status">DEMO DATA: invented rows for a local preview. Not the real pilot.</div>` : ""}${inner}</div>`;
 }
