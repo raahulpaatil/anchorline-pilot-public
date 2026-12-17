@@ -2,7 +2,7 @@
  "demo": false,
  "family": {
   "cash": 4073.0050000000006,
-  "completed": 10,
+  "completed": 11,
   "curve": [
    {
     "at": "2026-12-16T14:40:56.149981+00:00",
@@ -79,11 +79,11 @@
   ],
   "family": "Representative family",
   "gain": -75.5914285714285,
-  "open": 6,
+  "open": 5,
   "return_pct": -1.0582800000000003,
   "share_pct": 7.142857142857143,
   "start_value": 7142.857142857144,
   "value": 7067.265714285715
  },
- "generated_at": "2026-12-17T16:31:03.137192+00:00"
+ "generated_at": "2026-12-17T16:46:03.894578+00:00"
 }

@@ -94,6 +94,13 @@
   ],
   "recent": [
    {
+    "exit_filled_at": "2026-12-17T16:46:07.881061598Z",
+    "exit_reason": "take-profit +2.43%",
+    "pnl": 153.75,
+    "pnl_pct": 2.227,
+    "symbol": "ESLT"
+   },
+   {
     "exit_filled_at": "2026-12-17T15:16:12.405463981Z",
     "exit_reason": "take-profit +2.83%",
     "pnl": 184.68,
@@ -120,13 +127,6 @@
     "pnl": -153.32,
     "pnl_pct": -2.195,
     "symbol": "NDSN"
-   },
-   {
-    "exit_filled_at": "2026-12-16T15:02:20.189022183Z",
-    "exit_reason": "stop-loss -3.51%",
-    "pnl": -332.03,
-    "pnl_pct": -4.753,
-    "symbol": "NGVT"
    }
   ],
   "stats": {
@@ -136,14 +136,14 @@
     "symbol": "JBL"
    },
    "cash": 57022.07,
-   "completed": 10,
+   "completed": 11,
    "equity": 98941.72,
-   "open": 6,
-   "realised_pnl": -1454.99,
+   "open": 5,
+   "realised_pnl": -1301.24,
    "return_pct": -1.0582800000000003,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 20.0,
+   "win_rate": 27.27272727272727,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -152,5 +152,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-17T16:31:03.137192+00:00"
+ "generated_at": "2026-12-17T16:46:03.894578+00:00"
 }
