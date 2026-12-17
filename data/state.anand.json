@@ -79,6 +79,13 @@
   ],
   "recent": [
    {
+    "exit_filled_at": "2026-12-17T15:16:12.405463981Z",
+    "exit_reason": "take-profit +2.83%",
+    "pnl": 184.68,
+    "pnl_pct": 2.675,
+    "symbol": "JBL"
+   },
+   {
     "exit_filled_at": "2026-12-16T15:02:19.032536063Z",
     "exit_reason": "stop-loss -2.01%",
     "pnl": -153.32,
@@ -105,30 +112,23 @@
     "pnl": -231.57,
     "pnl_pct": -3.312,
     "symbol": "BKV"
-   },
-   {
-    "exit_filled_at": "2026-12-16T16:01:07.719759058Z",
-    "exit_reason": "stop-loss -4.37%",
-    "pnl": -311.07,
-    "pnl_pct": -4.444,
-    "symbol": "APP"
    }
   ],
   "stats": {
    "best": {
-    "pnl": -153.32,
-    "pnl_pct": -2.195,
-    "symbol": "NDSN"
+    "pnl": 184.68,
+    "pnl_pct": 2.675,
+    "symbol": "JBL"
    },
    "cash": 29303.26,
-   "completed": 6,
+   "completed": 8,
    "equity": 98699.58,
-   "open": 10,
-   "realised_pnl": -1465.42,
+   "open": 8,
+   "realised_pnl": -1150.35,
    "return_pct": -1.3004200000000021,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 0.0,
+   "win_rate": 25.0,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -137,5 +137,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-17T15:01:03.429120+00:00"
+ "generated_at": "2026-12-17T15:16:10.677586+00:00"
 }
