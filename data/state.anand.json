@@ -98,6 +98,13 @@
     "symbol": "TTC"
    },
    {
+    "exit_filled_at": "2026-12-17T15:46:05.947724755Z",
+    "exit_reason": "stop-loss -1.58%",
+    "pnl": -123.08,
+    "pnl_pct": -1.783,
+    "symbol": "ALKS"
+   },
+   {
     "exit_filled_at": "2026-12-16T15:02:19.032536063Z",
     "exit_reason": "stop-loss -2.01%",
     "pnl": -153.32,
@@ -110,13 +117,6 @@
     "pnl": -332.03,
     "pnl_pct": -4.753,
     "symbol": "NGVT"
-   },
-   {
-    "exit_filled_at": "2026-12-16T15:02:18.063068971Z",
-    "exit_reason": "stop-loss -2.00%",
-    "pnl": -157.12,
-    "pnl_pct": -2.248,
-    "symbol": "GRAL"
    }
   ],
   "stats": {
@@ -126,14 +126,14 @@
     "symbol": "JBL"
    },
    "cash": 50240.94,
-   "completed": 9,
+   "completed": 10,
    "equity": 98765.82,
-   "open": 7,
-   "realised_pnl": -1331.9099999999999,
+   "open": 6,
+   "realised_pnl": -1454.99,
    "return_pct": -1.2341799999999958,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 22.22222222222222,
+   "win_rate": 20.0,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -142,5 +142,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-17T15:31:05.220422+00:00"
+ "generated_at": "2026-12-17T15:46:03.529180+00:00"
 }
