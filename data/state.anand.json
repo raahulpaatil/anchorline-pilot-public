@@ -190,6 +190,11 @@
     "at": "2026-12-18T19:31:12.834563+00:00",
     "cash": 80533.02,
     "equity": 99501.5
+   },
+   {
+    "at": "2026-12-18T20:01:28.224738+00:00",
+    "cash": 99474.02,
+    "equity": 99474.02
    }
   ],
   "recent": [
@@ -199,6 +204,13 @@
     "pnl": 166.63,
     "pnl_pct": 3.364,
     "symbol": "CCL"
+   },
+   {
+    "exit_filled_at": "2026-12-18T20:01:22.737221873Z",
+    "exit_reason": "pilot window ends today: flatten",
+    "pnl": 19.08,
+    "pnl_pct": 0.385,
+    "symbol": "HAFN"
    },
    {
     "exit_filled_at": "2026-12-18T14:46:18.106912609Z",
@@ -220,13 +232,6 @@
     "pnl": 99.65,
     "pnl_pct": 2.011,
     "symbol": "MDA"
-   },
-   {
-    "exit_filled_at": "2026-12-17T17:01:10.611516948Z",
-    "exit_reason": "take-profit +2.00%",
-    "pnl": 136.18,
-    "pnl_pct": 1.972,
-    "symbol": "ALL"
    }
   ],
   "stats": {
@@ -235,15 +240,15 @@
     "pnl_pct": 2.675,
     "symbol": "JBL"
    },
-   "cash": 80533.02,
-   "completed": 18,
-   "equity": 99501.5,
-   "open": 3,
-   "realised_pnl": -605.8499999999999,
-   "return_pct": -0.4985000000000017,
+   "cash": 99474.02,
+   "completed": 21,
+   "equity": 99474.02,
+   "open": 0,
+   "realised_pnl": -524.1099999999999,
+   "return_pct": -0.5259799999999926,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 50.0,
+   "win_rate": 57.14285714285714,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -252,5 +257,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-18T19:46:19.444702+00:00"
+ "generated_at": "2026-12-18T20:01:20.283253+00:00"
 }
