@@ -178,6 +178,13 @@
     "symbol": "PLPC"
    },
    {
+    "exit_filled_at": "2026-12-18T16:46:09.156599367Z",
+    "exit_reason": "take-profit +2.10%",
+    "pnl": 102.29,
+    "pnl_pct": 2.064,
+    "symbol": "RTX"
+   },
+   {
     "exit_filled_at": "2026-12-17T17:01:10.611516948Z",
     "exit_reason": "take-profit +2.00%",
     "pnl": 136.18,
@@ -190,13 +197,6 @@
     "pnl": 147.38,
     "pnl_pct": 2.135,
     "symbol": "FULT"
-   },
-   {
-    "exit_filled_at": "2026-12-17T16:46:07.881061598Z",
-    "exit_reason": "take-profit +2.43%",
-    "pnl": 153.75,
-    "pnl_pct": 2.227,
-    "symbol": "ESLT"
    }
   ],
   "stats": {
@@ -206,14 +206,14 @@
     "symbol": "JBL"
    },
    "cash": 70419.86,
-   "completed": 16,
+   "completed": 17,
    "equity": 99371.09,
-   "open": 5,
-   "realised_pnl": -807.79,
+   "open": 4,
+   "realised_pnl": -705.5,
    "return_pct": -0.6289100000000047,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 43.75,
+   "win_rate": 47.05882352941176,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -222,5 +222,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-18T16:31:12.475172+00:00"
+ "generated_at": "2026-12-18T16:46:06.584821+00:00"
 }
