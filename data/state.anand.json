@@ -150,6 +150,11 @@
     "at": "2026-12-18T15:31:39.580780+00:00",
     "cash": 58247.67,
     "equity": 99174.88
+   },
+   {
+    "at": "2026-12-18T16:01:39.236018+00:00",
+    "cash": 70419.86,
+    "equity": 99313.94
    }
   ],
   "recent": [
@@ -175,18 +180,18 @@
     "symbol": "ALL"
    },
    {
+    "exit_filled_at": "2026-12-18T16:01:16.151423806Z",
+    "exit_reason": "take-profit +2.24%",
+    "pnl": 147.38,
+    "pnl_pct": 2.135,
+    "symbol": "FULT"
+   },
+   {
     "exit_filled_at": "2026-12-17T16:46:07.881061598Z",
     "exit_reason": "take-profit +2.43%",
     "pnl": 153.75,
     "pnl_pct": 2.227,
     "symbol": "ESLT"
-   },
-   {
-    "exit_filled_at": "2026-12-17T15:16:12.405463981Z",
-    "exit_reason": "take-profit +2.83%",
-    "pnl": 184.68,
-    "pnl_pct": 2.675,
-    "symbol": "JBL"
    }
   ],
   "stats": {
@@ -195,15 +200,15 @@
     "pnl_pct": 2.675,
     "symbol": "JBL"
    },
-   "cash": 58247.67,
-   "completed": 15,
-   "equity": 99174.88,
-   "open": 6,
-   "realised_pnl": -955.17,
-   "return_pct": -0.8251199999999903,
+   "cash": 70419.86,
+   "completed": 16,
+   "equity": 99313.94,
+   "open": 5,
+   "realised_pnl": -807.79,
+   "return_pct": -0.6860599999999994,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 40.0,
+   "win_rate": 43.75,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -212,5 +217,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-18T15:46:02.703056+00:00"
+ "generated_at": "2026-12-18T16:01:13.425405+00:00"
 }
