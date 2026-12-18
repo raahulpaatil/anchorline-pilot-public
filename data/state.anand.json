@@ -154,6 +154,13 @@
   ],
   "recent": [
    {
+    "exit_filled_at": "2026-12-18T15:46:04.460694986Z",
+    "exit_reason": "take-profit +3.41%",
+    "pnl": 166.63,
+    "pnl_pct": 3.364,
+    "symbol": "CCL"
+   },
+   {
     "exit_filled_at": "2026-12-18T14:46:18.106912609Z",
     "exit_reason": "stop-loss -2.12%",
     "pnl": -123.08,
@@ -180,13 +187,6 @@
     "pnl": 184.68,
     "pnl_pct": 2.675,
     "symbol": "JBL"
-   },
-   {
-    "exit_filled_at": "2026-12-17T18:01:28.31394744Z",
-    "exit_reason": "take-profit +2.46%",
-    "pnl": 166.34,
-    "pnl_pct": 2.409,
-    "symbol": "XENE"
    }
   ],
   "stats": {
@@ -196,14 +196,14 @@
     "symbol": "JBL"
    },
    "cash": 58247.67,
-   "completed": 14,
+   "completed": 15,
    "equity": 99174.88,
-   "open": 7,
-   "realised_pnl": -1121.8,
+   "open": 6,
+   "realised_pnl": -955.17,
    "return_pct": -0.8251199999999903,
    "start": 100000.0,
    "target": 20,
-   "win_rate": 35.714285714285715,
+   "win_rate": 40.0,
    "worst": {
     "pnl": -332.03,
     "pnl_pct": -4.753,
@@ -212,5 +212,5 @@
   }
  },
  "demo": false,
- "generated_at": "2026-12-18T15:31:27.946863+00:00"
+ "generated_at": "2026-12-18T15:46:02.703056+00:00"
 }
