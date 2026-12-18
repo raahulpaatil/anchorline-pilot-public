@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-18T17:16:08.849276+00:00",
+ "generated_at": "2026-12-18T17:31:09.972578+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -35,13 +35,13 @@
     "total_usd": 0.0642203220136
    },
    {
-    "api_calls": 1327,
-    "compute_usd": 0.04669641152426667,
+    "api_calls": 1407,
+    "compute_usd": 0.05118828152613333,
     "day": "2026-12-18",
     "hosting_usd": 0.0,
-    "runs": 88,
-    "seconds": 350.2,
-    "total_usd": 0.04669641152426667
+    "runs": 95,
+    "seconds": 383.9,
+    "total_usd": 0.05118828152613333
    }
   ],
   "curve": [
@@ -209,6 +209,11 @@
     "at": "2026-12-18T17:01:25.455770+00:00",
     "cash": 80533.02,
     "equity": 99472.19
+   },
+   {
+    "at": "2026-12-18T17:31:43.937921+00:00",
+    "cash": 80533.02,
+    "equity": 99504.35
    }
   ],
   "directives": [
@@ -1666,7 +1671,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1625414/000110465926138879/0001104659-26-138879-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 6 of 6 source families answered; confirm: PR Newswire; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha, SEC EDGAR filings; contradict: none. Weighted agreement 0.17 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 6 of 6 source families answered; confirm: PR Newswire; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha, SEC EDGAR filings; contradict: none. Weighted agreement 0.16 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-18T12:00:00+00:00",
     "score": 0.4,
     "symbol": "CEVA",
@@ -1682,7 +1687,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1782265/000149315226057211/0001493152-26-057211-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 3 of 6 source families answered (Other outlets and trade press; PR Newswire; Reuters, AP, Bloomberg, CNBC and other major outlets did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Seeking Alpha; contradict: none. Weighted agreement 0.43 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-17T21:03:00+00:00",
     "score": 0.41613493515792843,
     "symbol": "BZ",
@@ -1690,7 +1695,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1842827/000110465926138440/0001104659-26-138440-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.26 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-18T11:06:11+00:00",
     "score": 0.41613493515792843,
     "symbol": "NOAH",
@@ -1730,7 +1735,7 @@
     "url": "https://www.prnewswire.com/news-releases/investar-holding-corporation-announces-new-share-repurchase-program-302970103.html"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.26 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-17T13:00:16+00:00",
     "score": 0.55,
     "symbol": "RDPTF",
@@ -1738,7 +1743,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1949257/000121390026130278/0001213900-26-130278-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 3 of 6 source families answered (Other outlets and trade press; PR Newswire; Reuters, AP, Bloomberg, CNBC and other major outlets did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Seeking Alpha; contradict: none. Weighted agreement 0.43 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-15T21:06:02+00:00",
     "score": 0.6,
     "symbol": "ANNX",
@@ -1770,7 +1775,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1537435/000153743526000100/0001537435-26-000100-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.26 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-16T01:00:50+00:00",
     "score": 0.44999999999999996,
     "symbol": "NWSLL",
@@ -1786,7 +1791,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1658678/000119312526498451/0001193125-26-498451-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 3 of 6 source families answered (Other outlets and trade press; PR Newswire; Reuters, AP, Bloomberg, CNBC and other major outlets did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Seeking Alpha; contradict: none. Weighted agreement 0.43 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-16T12:30:17+00:00",
     "score": 0.5,
     "symbol": "IXHL",
@@ -1802,7 +1807,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1824403/000110465926137629/0001104659-26-137629-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.26 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-16T14:03:43+00:00",
     "score": 0.30000000000000004,
     "symbol": "NUMD",
@@ -1810,7 +1815,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1543637/000157587226000837/0001575872-26-000837-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 3 of 6 source families answered (Other outlets and trade press; PR Newswire; Reuters, AP, Bloomberg, CNBC and other major outlets did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Seeking Alpha; contradict: none. Weighted agreement 0.43 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-15T15:28:20+00:00",
     "score": 0.35,
     "symbol": "BPPFF",
@@ -1818,7 +1823,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/313807/000165495426010550/0001654954-26-010550-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 6 of 6 source families answered; confirm: PR Newswire; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha, SEC EDGAR filings; contradict: none. Weighted agreement 0.17 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 4 of 6 source families answered (Other outlets and trade press; Reuters, AP, Bloomberg, CNBC and other major outlets did not); confirm: PR Newswire; silent: Yahoo Finance, Seeking Alpha, SEC EDGAR filings; contradict: none. Weighted agreement 0.23 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-16T13:00:00+00:00",
     "score": 0.4,
     "symbol": "RCL",
@@ -1826,7 +1831,7 @@
     "url": "https://www.prnewswire.com/news-releases/following-the-award-winning-edge-series-celebrity-cruises-unveils-nirvana-its-most-revolutionary-ship-class-yet-302969247.html"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.26 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-16T11:07:25+00:00",
     "score": 0.35,
     "symbol": "BAIDF",
@@ -1834,7 +1839,7 @@
     "url": "https://www.sec.gov/Archives/edgar/data/1329099/000119312526498383/0001193125-26-498383-index.htm"
    },
    {
-    "exclusion": "not bought [rule: cross_check]: 3 of 6 source families answered (Other outlets and trade press; PR Newswire; Reuters, AP, Bloomberg, CNBC and other major outlets did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Seeking Alpha; contradict: none. Weighted agreement 0.43 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
+    "exclusion": "not bought [rule: cross_check]: 5 of 6 source families answered (PR Newswire did not); confirm: SEC EDGAR filings; silent: Yahoo Finance, Other outlets and trade press, Reuters, AP, Bloomberg, CNBC and other major outlets, Seeking Alpha; contradict: none. Weighted agreement 0.25 is below the 0.35 needed or fewer than 5 families answered, so it waits for more corroboration.",
     "published_at": "2026-12-16T12:00:14+00:00",
     "score": 0.55,
     "symbol": "OKYO",
@@ -1864,6 +1869,94 @@
    }
   ],
   "source_log": [
+   {
+    "at": "2026-12-18T17:31:31.287970+00:00",
+    "detail": "healthy, 20 items, 15% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 786,
+    "source_id": "prn_utilities",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287948+00:00",
+    "detail": "healthy, 20 items, 15% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 785,
+    "source_id": "prn_health",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287925+00:00",
+    "detail": "healthy, 20 items, 25% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 784,
+    "source_id": "prn_energy",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287902+00:00",
+    "detail": "healthy, 20 items, 35% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 783,
+    "source_id": "prn_tech",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287881+00:00",
+    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 782,
+    "source_id": "prn_analyst",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287857+00:00",
+    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 781,
+    "source_id": "prn_software",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287832+00:00",
+    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 780,
+    "source_id": "prn_mna",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287810+00:00",
+    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
+    "event": "followed",
+    "id": 779,
+    "source_id": "prn_all",
+    "trust": 0.5
+   },
+   {
+    "at": "2026-12-18T17:31:31.287786+00:00",
+    "detail": "healthy, 20 items, 35% give a signal, trust 0.60",
+    "event": "followed",
+    "id": 778,
+    "source_id": "prn_finance",
+    "trust": 0.5988909695354162
+   },
+   {
+    "at": "2026-12-18T17:31:31.287760+00:00",
+    "detail": "healthy, 20 items, 40% give a signal, trust 0.60",
+    "event": "followed",
+    "id": 777,
+    "source_id": "prn_contracts",
+    "trust": 0.6
+   },
+   {
+    "at": "2026-12-18T17:31:31.287698+00:00",
+    "detail": "healthy, 100 items, 100% give a signal, trust 0.59",
+    "event": "followed",
+    "id": 776,
+    "source_id": "sec_6k",
+    "trust": 0.5944784787970406
+   },
    {
     "at": "2026-12-18T17:16:18.680107+00:00",
     "detail": "healthy, 20 items, 10% give a signal, trust 0.50",
@@ -2255,94 +2348,6 @@
     "id": 727,
     "source_id": "prn_dividends",
     "trust": 0.46153846153846156
-   },
-   {
-    "at": "2026-12-18T16:16:19.747628+00:00",
-    "detail": "healthy, 260 items, 100% give a signal, trust 0.59",
-    "event": "followed",
-    "id": 726,
-    "source_id": "sec_6k",
-    "trust": 0.5944784787970406
-   },
-   {
-    "at": "2026-12-18T16:01:39.040448+00:00",
-    "detail": "closed trade +2.13% -> trust 0.492 to 0.530",
-    "event": "outcome",
-    "id": 725,
-    "source_id": "cx_yahoo",
-    "trust": 0.5302768504296735
-   },
-   {
-    "at": "2026-12-18T16:01:39.040423+00:00",
-    "detail": "closed trade +2.13% -> trust 0.631 to 0.666",
-    "event": "outcome",
-    "id": 724,
-    "source_id": "cx_sa",
-    "trust": 0.6662272134311912
-   },
-   {
-    "at": "2026-12-18T16:01:39.040394+00:00",
-    "detail": "closed trade +2.13% -> trust 0.530 to 0.563",
-    "event": "outcome",
-    "id": 723,
-    "source_id": "cx_gnews",
-    "trust": 0.5634152649917044
-   },
-   {
-    "at": "2026-12-18T16:01:39.040285+00:00",
-    "detail": "closed trade +2.13% -> trust 0.364 to 0.462",
-    "event": "outcome",
-    "id": 722,
-    "source_id": "prn_dividends",
-    "trust": 0.46153846153846156
-   },
-   {
-    "at": "2026-12-18T16:01:32.124305+00:00",
-    "detail": "healthy, 20 items, 15% give a signal, trust 0.50",
-    "event": "followed",
-    "id": 721,
-    "source_id": "prn_health",
-    "trust": 0.5
-   },
-   {
-    "at": "2026-12-18T16:01:32.124289+00:00",
-    "detail": "healthy, 20 items, 30% give a signal, trust 0.50",
-    "event": "followed",
-    "id": 720,
-    "source_id": "prn_energy",
-    "trust": 0.5
-   },
-   {
-    "at": "2026-12-18T16:01:32.124271+00:00",
-    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
-    "event": "followed",
-    "id": 719,
-    "source_id": "prn_oil",
-    "trust": 0.5
-   },
-   {
-    "at": "2026-12-18T16:01:32.124254+00:00",
-    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
-    "event": "followed",
-    "id": 718,
-    "source_id": "prn_mna",
-    "trust": 0.5
-   },
-   {
-    "at": "2026-12-18T16:01:32.124240+00:00",
-    "detail": "healthy, 20 items, 40% give a signal, trust 0.50",
-    "event": "followed",
-    "id": 717,
-    "source_id": "prn_all",
-    "trust": 0.5
-   },
-   {
-    "at": "2026-12-18T16:01:32.124224+00:00",
-    "detail": "healthy, 20 items, 45% give a signal, trust 0.50",
-    "event": "followed",
-    "id": 716,
-    "source_id": "prn_software",
-    "trust": 0.5
    }
   ],
   "sources": [
@@ -2350,7 +2355,7 @@
     "id": "sec_8k",
     "kind": "sec",
     "last_items": 400,
-    "last_ok_at": "2026-12-18T17:16:18.347443+00:00",
+    "last_ok_at": "2026-12-18T17:31:30.959469+00:00",
     "losses": 13.650301887016438,
     "name": "SEC EDGAR current 8-K filings",
     "status": "dropped",
@@ -2440,7 +2445,7 @@
     "id": "prn_aero",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.666215+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.274856+00:00",
     "losses": 2.0,
     "name": "PR Newswire: aerospace and defense",
     "status": "followed",
@@ -2455,12 +2460,12 @@
     "id": "prn_all",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.360948+00:00",
+    "last_ok_at": "2026-12-18T17:31:30.972553+00:00",
     "losses": 2.0,
     "name": "PR Newswire: all news releases",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.680007+00:00",
-    "status_reason": "healthy, 20 items, 35% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287798+00:00",
+    "status_reason": "healthy, 20 items, 40% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/news-releases-list.rss",
@@ -2470,12 +2475,12 @@
     "id": "prn_analyst",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.679762+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.287581+00:00",
     "losses": 2.0,
     "name": "PR Newswire: analyst recommendations",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.680042+00:00",
-    "status_reason": "healthy, 20 items, 35% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287869+00:00",
+    "status_reason": "healthy, 20 items, 40% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/financial-services-latest-news/analyst-recommendations-list.rss",
@@ -2485,7 +2490,7 @@
     "id": "prn_auto",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.522430+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.132295+00:00",
     "losses": 2.0,
     "name": "PR Newswire: automotive",
     "status": "followed",
@@ -2500,7 +2505,7 @@
     "id": "prn_banking",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.651058+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.259913+00:00",
     "losses": 2.0,
     "name": "PR Newswire: banking",
     "status": "followed",
@@ -2515,12 +2520,12 @@
     "id": "prn_contracts",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.414114+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.025429+00:00",
     "losses": 2.0,
     "name": "PR Newswire: contracts",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.679966+00:00",
-    "status_reason": "healthy, 20 items, 35% give a signal, trust 0.60",
+    "status_at": "2026-12-18T17:31:31.287744+00:00",
+    "status_reason": "healthy, 20 items, 40% give a signal, trust 0.60",
     "trades_n": 1,
     "trust": 0.6,
     "url": "https://www.prnewswire.com/rss/heavy-industry-manufacturing-latest-news/contracts-list.rss",
@@ -2530,7 +2535,7 @@
     "id": "prn_devices",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.589784+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.199555+00:00",
     "losses": 2.0,
     "name": "PR Newswire: medical devices",
     "status": "followed",
@@ -2545,7 +2550,7 @@
     "id": "prn_dividends",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.388416+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.000112+00:00",
     "losses": 3.5,
     "name": "PR Newswire: dividends",
     "status": "followed",
@@ -2560,7 +2565,7 @@
     "id": "prn_earnings",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.374175+00:00",
+    "last_ok_at": "2026-12-18T17:31:30.986416+00:00",
     "losses": 2.0,
     "name": "PR Newswire: earnings",
     "status": "followed",
@@ -2575,12 +2580,12 @@
     "id": "prn_energy",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.488927+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.100831+00:00",
     "losses": 2.0,
     "name": "PR Newswire: energy",
     "status": "followed",
-    "status_at": "2026-12-18T16:01:32.124283+00:00",
-    "status_reason": "healthy, 20 items, 30% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287915+00:00",
+    "status_reason": "healthy, 20 items, 25% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/energy-latest-news/energy-latest-news-list.rss",
@@ -2590,7 +2595,7 @@
     "id": "prn_fda",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.429355+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.042239+00:00",
     "losses": 2.0,
     "name": "PR Newswire: FDA approvals",
     "status": "followed",
@@ -2605,12 +2610,12 @@
     "id": "prn_finance",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.458783+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.071988+00:00",
     "losses": 2.0,
     "name": "PR Newswire: financial services",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.679947+00:00",
-    "status_reason": "healthy, 20 items, 40% give a signal, trust 0.60",
+    "status_at": "2026-12-18T17:31:31.287774+00:00",
+    "status_reason": "healthy, 20 items, 35% give a signal, trust 0.60",
     "trades_n": 1,
     "trust": 0.5988909695354162,
     "url": "https://www.prnewswire.com/rss/financial-services-latest-news/financial-services-latest-news-list.rss",
@@ -2620,12 +2625,12 @@
     "id": "prn_health",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.444832+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.057828+00:00",
     "losses": 2.0,
     "name": "PR Newswire: health and biotech",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.680099+00:00",
-    "status_reason": "healthy, 20 items, 10% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287938+00:00",
+    "status_reason": "healthy, 20 items, 15% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/health-latest-news/health-latest-news-list.rss",
@@ -2635,7 +2640,7 @@
     "id": "prn_industry",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.505400+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.116374+00:00",
     "losses": 2.0,
     "name": "PR Newswire: industry and manufacturing",
     "status": "followed",
@@ -2650,12 +2655,12 @@
     "id": "prn_mna",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.401429+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.012778+00:00",
     "losses": 2.0,
     "name": "PR Newswire: mergers and acquisitions",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.680024+00:00",
-    "status_reason": "healthy, 20 items, 35% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287821+00:00",
+    "status_reason": "healthy, 20 items, 40% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/financial-services-latest-news/mergers-and-acquisitions-list.rss",
@@ -2665,7 +2670,7 @@
     "id": "prn_oil",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.620384+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.229074+00:00",
     "losses": 2.0,
     "name": "PR Newswire: oil and gas",
     "status": "followed",
@@ -2680,7 +2685,7 @@
     "id": "prn_pharma",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.571664+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.181293+00:00",
     "losses": 2.0,
     "name": "PR Newswire: pharmaceuticals",
     "status": "followed",
@@ -2695,7 +2700,7 @@
     "id": "prn_retail",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.538727+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.148123+00:00",
     "losses": 2.0,
     "name": "PR Newswire: consumer and retail",
     "status": "followed",
@@ -2710,12 +2715,12 @@
     "id": "prn_software",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.604907+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.213479+00:00",
     "losses": 2.0,
     "name": "PR Newswire: software",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.680080+00:00",
-    "status_reason": "healthy, 20 items, 20% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287846+00:00",
+    "status_reason": "healthy, 20 items, 40% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/technology-latest-news/computer-software-list.rss",
@@ -2725,12 +2730,12 @@
     "id": "prn_tech",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.472740+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.085442+00:00",
     "losses": 2.0,
     "name": "PR Newswire: technology",
     "status": "followed",
-    "status_at": "2026-12-18T16:46:18.216542+00:00",
-    "status_reason": "healthy, 20 items, 30% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287892+00:00",
+    "status_reason": "healthy, 20 items, 35% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/technology-latest-news/technology-latest-news-list.rss",
@@ -2740,7 +2745,7 @@
     "id": "prn_telecom",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.554849+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.164309+00:00",
     "losses": 2.0,
     "name": "PR Newswire: telecommunications",
     "status": "followed",
@@ -2755,12 +2760,12 @@
     "id": "prn_utilities",
     "kind": "pr",
     "last_items": 20,
-    "last_ok_at": "2026-12-18T17:16:18.636048+00:00",
+    "last_ok_at": "2026-12-18T17:31:31.244831+00:00",
     "losses": 2.0,
     "name": "PR Newswire: utilities",
     "status": "followed",
-    "status_at": "2026-12-18T14:46:45.885411+00:00",
-    "status_reason": "healthy, 20 items, 20% give a signal, trust 0.50",
+    "status_at": "2026-12-18T17:31:31.287960+00:00",
+    "status_reason": "healthy, 20 items, 15% give a signal, trust 0.50",
     "trades_n": 0,
     "trust": 0.5,
     "url": "https://www.prnewswire.com/rss/energy-latest-news/utilities-list.rss",
@@ -2769,13 +2774,13 @@
    {
     "id": "sec_6k",
     "kind": "sec",
-    "last_items": 264,
-    "last_ok_at": "2026-12-18T17:16:18.375097+00:00",
+    "last_items": 100,
+    "last_ok_at": "2026-12-18T17:31:30.986825+00:00",
     "losses": 2.0,
     "name": "SEC EDGAR current 6-K filings (foreign issuers)",
     "status": "followed",
-    "status_at": "2026-12-18T17:16:18.679825+00:00",
-    "status_reason": "healthy, 264 items, 100% give a signal, trust 0.59",
+    "status_at": "2026-12-18T17:31:31.287639+00:00",
+    "status_reason": "healthy, 100 items, 100% give a signal, trust 0.59",
     "trades_n": 1,
     "trust": 0.5944784787970406,
     "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=6-K&count=100&output=atom",
@@ -2790,10 +2795,10 @@
    },
    "cash": 80533.02,
    "completed": 18,
-   "equity": 99472.19,
+   "equity": 99504.35,
    "open": 3,
    "realised_pnl": -605.8499999999999,
-   "return_pct": -0.5278099999999952,
+   "return_pct": -0.49564999999999193,
    "start": 100000.0,
    "target": 20,
    "win_rate": 50.0,
