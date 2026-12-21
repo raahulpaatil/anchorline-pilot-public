@@ -2584,6 +2584,7 @@ INSERT INTO "runs" VALUES(551,'mail','2026-12-18','2026-12-18T22:29:11+00:00','2
 INSERT INTO "runs" VALUES(552,'mail','2026-12-21','2026-12-21T13:01:13+00:00','2026-12-21T13:01:20.712347+00:00',7.099,0,0,9.46586579466664559e-04,1,'40 new mail, 0 directive(s), 3 found in SPAM folder');
 INSERT INTO "runs" VALUES(553,'mail','2026-12-21','2026-12-21T13:31:01+00:00','2026-12-21T13:31:02.632747+00:00',0.712,0,0,9.49771588000014e-05,1,'3 new mail, 0 directive(s), 1 found in SPAM folder');
 INSERT INTO "runs" VALUES(554,'mail','2026-12-21','2026-12-21T14:01:10+00:00','2026-12-21T14:01:11.147852+00:00',0.366,0,0,4.88327402666660298e-05,1,'0 new mail, 0 directive(s)');
+INSERT INTO "runs" VALUES(555,'mail','2026-12-21','2026-12-21T14:16:06+00:00','2026-12-21T14:16:07.039003+00:00',0.358,0,0,4.77166574666701653e-05,1,'0 new mail, 0 directive(s)');
 CREATE TABLE source_log(
   id INTEGER PRIMARY KEY, at TEXT, source_id TEXT, event TEXT, detail TEXT, trust REAL);
 INSERT INTO "source_log" VALUES(1,'2026-12-16T13:48:22.413098+00:00','sec_6k','followed','healthy, 295 items, 100% give a signal, trust 0.50',0.5);
