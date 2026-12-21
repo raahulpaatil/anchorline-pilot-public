@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-21T15:31:06.983858+00:00",
+ "generated_at": "2026-12-21T15:46:07.543139+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -45,12 +45,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.001417018316666676,
+    "compute_usd": 0.0014463249780000092,
     "day": "2026-12-21",
     "hosting_usd": 0.0,
-    "runs": 9,
-    "seconds": 10.6,
-    "total_usd": 0.001417018316666676
+    "runs": 10,
+    "seconds": 10.8,
+    "total_usd": 0.0014463249780000092
    }
   ],
   "curve": [
