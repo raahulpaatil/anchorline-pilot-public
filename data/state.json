@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T15:46:24.714318+00:00",
+ "generated_at": "2026-12-22T16:01:07.294786+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.0009361370057333385,
+    "compute_usd": 0.0009874518622666713,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 10,
-    "seconds": 7.0,
-    "total_usd": 0.0009361370057333385
+    "runs": 11,
+    "seconds": 7.4,
+    "total_usd": 0.0009874518622666713
    }
   ],
   "curve": [
@@ -281,6 +281,16 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T16:01:07.813602+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<2bd7ee09-39f5-f0dd-1852-9c1caa918275@paisabazaar.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T15:31:09.282064+00:00",
     "direction": "in",
@@ -668,16 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co (in spam folder)",
     "message_id": "<tCFmuWBLSGqvrzsgV8LOsw@geopod-ismtpd-0>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:01:20.712115+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<20261221032610.551B0C0000A4@smtpgcus-24-rl.pepipost.com>",
     "subject": "[not stored]",
     "trusted": 0
    }
