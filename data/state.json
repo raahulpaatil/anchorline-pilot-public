@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T16:16:09.229120+00:00",
+ "generated_at": "2026-12-22T16:31:06.297189+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.0010364829413333377,
+    "compute_usd": 0.0011048807074666713,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 12,
-    "seconds": 7.8,
-    "total_usd": 0.0010364829413333377
+    "runs": 13,
+    "seconds": 8.3,
+    "total_usd": 0.0011048807074666713
    }
   ],
   "curve": [
@@ -281,6 +281,16 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T16:31:07.154222+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<0.0.3E.4D9.1DD91FCFBFDA3A4.0@omp.offers.sbicard.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T16:01:07.813602+00:00",
     "direction": "in",
@@ -668,16 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<010901a2973ed568-c090f2ad-ca6d-4366-bd6c-0061deeba42a-000000@ap-south-1.amazonses.com>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:01:20.712136+00:00",
-    "direction": "in",
-    "folder": "SPAM",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co (in spam folder)",
-    "message_id": "<tCFmuWBLSGqvrzsgV8LOsw@geopod-ismtpd-0>",
     "subject": "[not stored]",
     "trusted": 0
    }
