@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T14:31:10.227054+00:00",
+ "generated_at": "2026-12-22T14:46:05.953658+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.0006941285788000007,
+    "compute_usd": 0.0007447636684000008,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 5,
-    "seconds": 5.2,
-    "total_usd": 0.0006941285788000007
+    "runs": 6,
+    "seconds": 5.6,
+    "total_usd": 0.0007447636684000008
    }
   ],
   "curve": [
@@ -281,6 +281,16 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T14:46:06.775278+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<lvG9ktapQLKTFkaooT1RfQ@geopod-ismtpd-5>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T14:31:11.222885+00:00",
     "direction": "in",
@@ -668,16 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<20261220170330.47b0c0adac35e05d@discover.pinterest.com>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:01:20.712054+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<6b27f709.5b092afb.2af696.49abSMTPIN_ADDED_MISSING@mx.google.com>",
     "subject": "[not stored]",
     "trusted": 0
    }
