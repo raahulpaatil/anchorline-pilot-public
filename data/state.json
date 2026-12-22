@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T17:16:08.856885+00:00",
+ "generated_at": "2026-12-22T17:31:07.725877+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.001256343796400007,
+    "compute_usd": 0.001315517900933341,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 16,
-    "seconds": 9.4,
-    "total_usd": 0.001256343796400007
+    "runs": 17,
+    "seconds": 9.9,
+    "total_usd": 0.001315517900933341
    }
   ],
   "curve": [
@@ -281,6 +281,26 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T17:31:08.344675+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<6b2ab17b.072a56a7.15a24e.3db7SMTPIN_ADDED_BROKEN@mx.google.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
+   {
+    "at": "2026-12-22T17:31:08.344536+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<6b2ab170.c70ca237.5d91b.071fSMTPIN_ADDED_BROKEN@mx.google.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T17:16:09.517970+00:00",
     "direction": "in",
@@ -658,26 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<TVdQTZcvR3WwhaDBnW-l1w@geopod-ismtpd-1>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:31:02.632620+00:00",
-    "direction": "in",
-    "folder": "SPAM",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co (in spam folder)",
-    "message_id": "<DA.6D.58922.2C7092B6@i-021cdf33d7f89127c.mta1vrest.sd.prd.sparkpost>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:31:02.632535+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<rrnxcg17977914877761631@phonepe.com>",
     "subject": "[not stored]",
     "trusted": 0
    }
