@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T15:01:08.472849+00:00",
+ "generated_at": "2026-12-22T15:16:07.980588+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.000790939918400001,
+    "compute_usd": 0.0008463476009333339,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 7,
-    "seconds": 5.9,
-    "total_usd": 0.000790939918400001
+    "runs": 8,
+    "seconds": 6.3,
+    "total_usd": 0.0008463476009333339
    }
   ],
   "curve": [
@@ -281,6 +281,16 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T15:16:08.732507+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<6b2a932253494_17812802952f@sharedworker-57f67f5bd-rphvv.mail>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T14:46:06.775278+00:00",
     "direction": "in",
@@ -668,16 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<0.2.58.33A.1DD90DEE394B2C2.2B269@vmta213.84.lstrk.net>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:01:20.712075+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<20261220170330.47b0c0adac35e05d@discover.pinterest.com>",
     "subject": "[not stored]",
     "trusted": 0
    }
