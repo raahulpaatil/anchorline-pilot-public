@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T21:01:10.723597+00:00",
+ "generated_at": "2026-12-22T21:16:08.567430+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.0019357112222666763,
+    "compute_usd": 0.0019843043392000093,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 33,
-    "seconds": 14.5,
-    "total_usd": 0.0019357112222666763
+    "runs": 34,
+    "seconds": 14.9,
+    "total_usd": 0.0019843043392000093
    }
   ],
   "curve": [
@@ -281,6 +281,16 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T21:16:09.027133+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<af48e9c8-c734-4ffb-a9e7-abab85877fa3@atl1s11mta1186.xt.local>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T18:46:07.272095+00:00",
     "direction": "in",
@@ -668,16 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<20261221171033.e5ef7771fe1066f5@cio148641.info.vercel.com>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T17:16:30.336517+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<D2.D5.04319.00C592B6@i-0ac48a1e7c7f87cad.mta2vrest.sd.prd.sparkpost>",
     "subject": "[not stored]",
     "trusted": 0
    }
