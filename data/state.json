@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T13:01:11.263174+00:00",
+ "generated_at": "2026-12-22T13:31:03.320807+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.0004050600982666661,
+    "compute_usd": 0.00046454158546666523,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 1,
-    "seconds": 3.0,
-    "total_usd": 0.0004050600982666661
+    "runs": 2,
+    "seconds": 3.5,
+    "total_usd": 0.00046454158546666523
    }
   ],
   "curve": [
@@ -281,6 +281,16 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-22T13:31:04.017739+00:00",
+    "direction": "in",
+    "folder": "SPAM",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co (in spam folder)",
+    "message_id": "<34.52.19304.2877A2B6@i-019869853e4186e17.mta1vrest.sd.prd.sparkpost>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T13:01:14.574348+00:00",
     "direction": "in",
@@ -668,16 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<umybvv17977059686454240@myntra.com>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T13:01:20.711907+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<80a464f8-3d0d-4efc-b51d-a01927ae8555@och3-node2>",
     "subject": "[not stored]",
     "trusted": 0
    }
