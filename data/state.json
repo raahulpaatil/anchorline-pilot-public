@@ -1,6 +1,6 @@
 {
  "demo": false,
- "generated_at": "2026-12-22T21:46:07.763045+00:00",
+ "generated_at": "2026-12-23T00:40:32.606151+00:00",
  "karthik": {
   "conditions": {
    "blocked_symbols": [],
@@ -54,12 +54,12 @@
    },
    {
     "api_calls": 0,
-    "compute_usd": 0.002082915489866679,
+    "compute_usd": 0.0021930102140000126,
     "day": "2026-12-22",
     "hosting_usd": 0.0,
-    "runs": 36,
-    "seconds": 15.6,
-    "total_usd": 0.002082915489866679
+    "runs": 37,
+    "seconds": 16.4,
+    "total_usd": 0.0021930102140000126
    }
   ],
   "curve": [
@@ -281,6 +281,26 @@
    }
   ],
   "emails": [
+   {
+    "at": "2026-12-23T00:40:34.051718+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<3791a5c326e40932c066455f6a38fbcc9ff36e54-20167297-110984916@google.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
+   {
+    "at": "2026-12-23T00:40:34.051642+00:00",
+    "direction": "in",
+    "folder": "INBOX",
+    "from_addr": "[other sender]",
+    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
+    "message_id": "<010901a29e54fe6b-4500b5d7-4074-4e21-85b5-7c0383879469-000000@ap-south-1.amazonses.com>",
+    "subject": "[not stored]",
+    "trusted": 0
+   },
    {
     "at": "2026-12-22T21:46:08.247731+00:00",
     "direction": "in",
@@ -658,26 +678,6 @@
     "from_addr": "[other sender]",
     "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
     "message_id": "<20261222033647.41D0EC0000A7@smtpgcus20-rl.pepipost.com>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T20:01:11.432846+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<261d5f8888eb3b7621a0a290a82e73edf8dbee8a-20418754-111940385@google.com>",
-    "subject": "[not stored]",
-    "trusted": 0
-   },
-   {
-    "at": "2026-12-21T17:46:10.438651+00:00",
-    "direction": "in",
-    "folder": "INBOX",
-    "from_addr": "[other sender]",
-    "handled": "ignored: sender is not the authorised address squad_1@pg27.mesaschool.co",
-    "message_id": "<7607711954087672@delivery.unstop.news>",
     "subject": "[not stored]",
     "trusted": 0
    }
