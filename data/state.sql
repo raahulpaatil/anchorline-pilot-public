@@ -1822,6 +1822,7 @@ INSERT INTO "runs" VALUES(621,'mail','2026-12-22','2026-12-22T21:16:08+00:00','2
 INSERT INTO "runs" VALUES(622,'mail','2026-12-22','2026-12-22T21:31:09+00:00','2026-12-22T21:31:09.411149+00:00',0.346,0,0,4.61105306666695466e-05,1,'0 new mail, 0 directive(s)');
 INSERT INTO "runs" VALUES(623,'mail','2026-12-22','2026-12-22T21:46:07+00:00','2026-12-22T21:46:08.247879+00:00',0.394,0,0,5.25006200000002352e-05,1,'1 new mail, 0 directive(s)');
 INSERT INTO "runs" VALUES(624,'mail','2026-12-22','2026-12-23T00:40:33+00:00','2026-12-23T00:40:34.051815+00:00',0.826,0,0,1.10094724133333462e-04,1,'2 new mail, 0 directive(s)');
+INSERT INTO "runs" VALUES(625,'mail','2026-12-23','2026-12-23T13:01:03+00:00','2026-12-23T13:01:03.524821+00:00',0.103,0,0,1.37935485333334403e-05,0,'MailError: Google token refresh failed: invalid_grant. The refresh token is expired or revoked (a token on a consent screen in Testing mode lasts 7 days): make a new one.');
 CREATE TABLE source_log(
   id INTEGER PRIMARY KEY, at TEXT, source_id TEXT, event TEXT, detail TEXT, trust REAL);
 INSERT INTO "source_log" VALUES(1,'2026-12-16T13:48:22.413098+00:00','sec_6k','followed','healthy, 295 items, 100% give a signal, trust 0.50',0.5);
