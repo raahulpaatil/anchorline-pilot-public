@@ -1830,6 +1830,7 @@ INSERT INTO "runs" VALUES(629,'mail','2026-12-23','2026-12-24T00:05:52+00:00','2
 INSERT INTO "runs" VALUES(630,'mail','2026-12-24','2026-12-24T06:59:57+00:00','2026-12-24T06:59:57.436623+00:00',0.082,0,0,1.08750828000002767e-05,0,'MailError: Google token refresh failed: invalid_grant. The refresh token is expired or revoked (a token on a consent screen in Testing mode lasts 7 days): make a new one.');
 INSERT INTO "runs" VALUES(631,'mail','2026-12-24','2026-12-24T12:53:33+00:00','2026-12-24T12:53:33.367832+00:00',0.273,0,0,3.63624244000002792e-05,0,'error: b''[ALERT] Invalid credentials (Failure)''');
 INSERT INTO "runs" VALUES(632,'mail','2026-12-24','2026-12-24T13:01:03+00:00','2026-12-24T13:01:03.539875+00:00',0.217,0,0,2.8958309066666746e-05,0,'error: b''[ALERT] Invalid credentials (Failure)''');
+INSERT INTO "runs" VALUES(633,'mail','2026-12-24','2026-12-24T13:16:03+00:00','2026-12-24T13:16:03.465005+00:00',0.263,0,0,3.50478458666657376e-05,0,'error: b''[ALERT] Invalid credentials (Failure)''');
 CREATE TABLE source_log(
   id INTEGER PRIMARY KEY, at TEXT, source_id TEXT, event TEXT, detail TEXT, trust REAL);
 INSERT INTO "source_log" VALUES(1,'2026-12-16T13:48:22.413098+00:00','sec_6k','followed','healthy, 295 items, 100% give a signal, trust 0.50',0.5);
